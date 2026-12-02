@@ -32,7 +32,7 @@ def set_option(section, key, value):
     pattern = re.compile(r'(?ms)^(\[' + re.escape(section) + r'\]\s*\n)(.*?)(?=^\[|\Z)')
     m = pattern.search(s)
     if not m:
-        raise SystemExit(f'No existe secci?n [{section}]')
+        raise SystemExit(f'No existe la sección [{section}]')
     body = m.group(2)
     line = re.compile(r'(?m)^([ \t]*' + re.escape(key) + r'[ \t]*=[ \t]*).*$')
     body2, count = line.subn(lambda x: x.group(1) + value, body, count=1)
@@ -79,4 +79,4 @@ echo $! > "$LAB/logs/rsyslog-dmz.launcher.pid"
 sleep 2
 ip netns exec cowrie-lan ss -lntp | grep ':514' > "$LAB/evidence/rsyslog-listen.txt"
 chown -R kali:kali "$LAB"
-printf 'Cowrie y rsyslog est?n activos en DMZ y LAN. Credenciales ficticias en %s/private; no copiar ni mostrar.\n' "$LAB"
+printf 'Cowrie y rsyslog están activos en DMZ y LAN. Credenciales ficticias en %s/private; no copiar ni mostrar.\n' "$LAB"

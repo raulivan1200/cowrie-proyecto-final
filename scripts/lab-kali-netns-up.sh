@@ -105,7 +105,7 @@ ip netns exec "$FW" suricata -c /etc/suricata/suricata.yaml -i fw-wan -S "$LAB/e
 sleep 2
 if [[ ! -s "$LAB/evidence/suricata.pid" ]] || ! kill -0 "$(cat "$LAB/evidence/suricata.pid")"; then
   cat "$LAB/evidence/suricata-start.txt" >&2
-  echo 'Suricata no qued? activa.' >&2
+  echo 'Suricata no quedó activa.' >&2
   exit 5
 fi
 

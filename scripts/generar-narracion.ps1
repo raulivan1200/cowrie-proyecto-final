@@ -84,7 +84,16 @@ try {
     $labelJson = ConvertTo-Json -InputObject @($scenes | ForEach-Object { $_.Label }) -Compress
     $durationLiteral = ([Math]::Round($elapsed, 2)).ToString([Globalization.CultureInfo]::InvariantCulture)
     $html = Get-Content -LiteralPath $deckPath -Raw -Encoding UTF8
-    $html = $html.Replace('__CUES_JSON__', $cueJson).Replace('__LABELS_JSON__', $labelJson).Replace('__DURATION__', $durationLiteral)
+    if ($html.Contains('__CUES_JSON__')) {
+        $html = $html.Replace('__CUES_JSON__', $cueJson).Replace('__LABELS_JSON__', $labelJson).Replace('__DURATION__', $durationLiteral)
+    }
+    else {
+        $cuePattern = 'const cues=\[[^\]]*\];const labels=\[[^\]]*\];const duration=[0-9.]+;'
+        $replacement = "const cues=$cueJson;const labels=$labelJson;const duration=$durationLiteral;"
+        $updated = [regex]::Replace($html, $cuePattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($match) $replacement }, 1)
+        if ($updated -eq $html) { throw 'No encontré los marcadores de sincronización del deck.' }
+        $html = $updated
+    }
     [IO.File]::WriteAllText($deckPath, $html, [Text.UTF8Encoding]::new($false))
     Write-Output ("Narración Sabina creada: {0:N2} s ({1} escenas, WAV PCM unido sin recodificación)." -f $elapsed, $scenes.Count)
     Write-Output "WAV: $outputPath"

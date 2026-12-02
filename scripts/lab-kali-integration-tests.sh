@@ -68,25 +68,25 @@ PY
 # Rechazos que deben ocurrir antes de conectar OpenVPN.
 if ip netns exec cowrie-wan timeout 4 curl --noproxy '*' --connect-timeout 2 --max-time 3 -sS \
   -o /dev/null https://10.10.30.30/ > "$PRIVATE/direct-wan-https.txt" 2>&1; then
-  echo 'FAIL: WAN lleg? a HTTPS sin OpenVPN.' > "$EVIDENCE/wan-to-lan-block.txt"
+  echo 'FAIL: WAN llegó a HTTPS sin OpenVPN.' > "$EVIDENCE/wan-to-lan-block.txt"
   exit 10
 else
-  printf 'PASS: WAN no lleg? a HTTPS/SFTP antes de OpenVPN.\n' > "$EVIDENCE/wan-to-lan-block.txt"
+  printf 'PASS: WAN no llegó a HTTPS/SFTP antes de OpenVPN.\n' > "$EVIDENCE/wan-to-lan-block.txt"
 fi
 if ip netns exec cowrie-dmz nc -z -w 2 10.10.30.30 443 > "$PRIVATE/dmz-https.txt" 2>&1; then
-  echo 'FAIL: DMZ alcanz? HTTPS en LAN.' > "$EVIDENCE/dmz-to-lan-block.txt"
+  echo 'FAIL: DMZ alcanzó HTTPS en LAN.' > "$EVIDENCE/dmz-to-lan-block.txt"
   exit 11
 else
   printf 'PASS: DMZ a LAN TCP 443 bloqueado por nftables.\n' > "$EVIDENCE/dmz-to-lan-block.txt"
 fi
 if ip netns exec cowrie-dmz nc -z -w 2 10.10.30.30 22 > "$PRIVATE/dmz-sftp.txt" 2>&1; then
-  echo 'FAIL: DMZ alcanz? SFTP en LAN.' >> "$EVIDENCE/dmz-to-lan-block.txt"
+  echo 'FAIL: DMZ alcanzó SFTP en LAN.' >> "$EVIDENCE/dmz-to-lan-block.txt"
   exit 12
 else
   printf 'PASS: DMZ a LAN TCP 22 bloqueado por nftables.\n' >> "$EVIDENCE/dmz-to-lan-block.txt"
 fi
 if ! ip netns exec cowrie-dmz nc -z -w 2 10.10.30.20 514 > "$PRIVATE/dmz-rsyslog.txt" 2>&1; then
-  echo 'FAIL: DMZ no lleg? al colector TCP 514 permitido.' > "$EVIDENCE/dmz-to-rsyslog.txt"
+  echo 'FAIL: DMZ no llegó al colector TCP 514 permitido.' > "$EVIDENCE/dmz-to-rsyslog.txt"
   exit 13
 fi
 printf 'PASS: Cowrie DMZ llega al colector rsyslog 10.10.30.20:514/TCP.\n' > "$EVIDENCE/dmz-to-rsyslog.txt"
@@ -101,7 +101,7 @@ for _ in $(seq 1 20); do
   sleep 1
 done
 if [[ "$connected" -ne 1 ]]; then
-  echo 'FAIL: OpenVPN no cre? ruta hacia LAN.' > "$EVIDENCE/openvpn-client-check.txt"
+  echo 'FAIL: OpenVPN no creó una ruta hacia la LAN.' > "$EVIDENCE/openvpn-client-check.txt"
   tail -40 "$LAB/logs/openvpn-client.log" >> "$EVIDENCE/openvpn-client-check.txt" 2>&1 || true
   exit 14
 fi
@@ -124,7 +124,7 @@ if ! cmp -s /tmp/cowrie-payload.txt /tmp/cowrie-payload-returned.txt; then
   echo 'FAIL: los hashes del archivo SFTP no coinciden.' >&2
   exit 15
 fi
-printf 'PASS: carga y descarga SFTP por OpenVPN; SHA-256 id?ntico.\n' > "$EVIDENCE/sftp-result.txt"
+printf 'PASS: carga y descarga SFTP por OpenVPN; SHA-256 idéntico.\n' > "$EVIDENCE/sftp-result.txt"
 
 for _ in $(seq 1 20); do
   if [[ -s "$LAB/logs/central-cowrie.log" ]] && grep -q 'cowrie.login' "$LAB/logs/central-cowrie.log"; then break; fi
@@ -173,11 +173,11 @@ PY
 
 ip netns exec cowrie-fw nft list ruleset > "$EVIDENCE/nftables-ruleset-after-tests.txt"
 if [[ ! -s "$EVIDENCE/central-cowrie-events-filtered.jsonl" ]]; then
-  echo 'FAIL: rsyslog no recibi? eventos filtrables.' >&2
+  echo 'FAIL: rsyslog no recibió eventos filtrables.' >&2
   exit 16
 fi
 if [[ ! -s "$EVIDENCE/suricata-alerts-filtered.jsonl" ]]; then
-  echo 'FAIL: Suricata no gener? alertas para el tr?fico observado.' >&2
+  echo 'FAIL: Suricata no generó alertas para el tráfico observado.' >&2
   exit 17
 fi
 {
@@ -186,4 +186,4 @@ fi
   echo 'Sin interfaces externas ni ruta por defecto en la VM Kali.'
 } > "$EVIDENCE/integration-run.txt"
 chown -R kali:kali "$EVIDENCE"
-printf 'Integraci?n verificada. Credenciales y registros brutos permanecen en %s/private y %s/logs.\n' "$LAB" "$LAB"
+printf 'Integración verificada. Credenciales y registros en bruto permanecen en %s/private y %s/logs.\n' "$LAB" "$LAB"
