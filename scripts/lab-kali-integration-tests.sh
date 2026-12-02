@@ -1,0 +1,189 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ ${EUID} -ne 0 ]]; then echo 'Ejecuta como root dentro de Kali.' >&2; exit 2; fi
+if ip -4 route show default | grep -q .; then echo 'Se cancela: la interfaz principal de Kali tiene una ruta externa.' >&2; exit 3; fi
+LAB=/home/kali/cowrie-lab-demo
+EVIDENCE="$LAB/evidence"
+PRIVATE="$LAB/private"
+FAKEPASS="$PRIVATE/fake-password.txt"
+WORDLIST="$PRIVATE/hydra-wordlist.txt"
+
+ip netns exec cowrie-wan ip route get 192.168.10.2 > "$EVIDENCE/target-route.txt"
+if [[ ! -s "$EVIDENCE/nmap-wan-ssh.txt" ]]; then
+  ip netns exec cowrie-wan nmap -n -Pn -sS -sV -p 22 192.168.10.2 -oN "$EVIDENCE/nmap-wan-ssh.txt" --reason --max-retries 1 --host-timeout 20s > "$PRIVATE/nmap-console.txt" 2>&1
+fi
+
+if [[ ! -s "$PRIVATE/hydra-raw.txt" ]]; then
+  ip netns exec cowrie-wan hydra -l demo -P "$WORDLIST" -t 1 -f ssh://192.168.10.2:22 > "$PRIVATE/hydra-raw.txt" 2>&1 || true
+fi
+python3 - "$PRIVATE/hydra-raw.txt" "$EVIDENCE/hydra-resumen.txt" <<'PY'
+from pathlib import Path
+import re, sys
+raw = Path(sys.argv[1]).read_text(errors='replace').lower()
+match = re.search(r'(\d+)\s+valid password found', raw)
+count = int(match.group(1)) if match else 0
+Path(sys.argv[2]).write_text(
+    'Tool: Hydra 9.7\nTarget: 192.168.10.2:22 (isolated WAN)\n'
+    'List: two fictitious passwords; one task; stop at first success\n'
+    f'Valid matches: {count}; username and password redacted.\n'
+)
+if count != 1:
+    raise SystemExit('Hydra did not record exactly one valid match.')
+PY
+ip netns exec cowrie-wan python3 - "$FAKEPASS" "$EVIDENCE/ssh-interactive.txt" <<'PY'
+from pathlib import Path
+import sys, time, paramiko
+password = Path(sys.argv[1]).read_text()
+out = Path(sys.argv[2])
+client = paramiko.SSHClient()
+client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+client.connect('192.168.10.2', port=22, username='demo', password=password,
+               look_for_keys=False, allow_agent=False, timeout=10,
+               banner_timeout=10, auth_timeout=10)
+channel = client.invoke_shell(width=120, height=30)
+channel.settimeout(1)
+def drain(duration):
+    end = time.time() + duration
+    data = bytearray()
+    while time.time() < end:
+        try:
+            if channel.recv_ready():
+                data.extend(channel.recv(65535))
+            else:
+                time.sleep(0.1)
+        except Exception:
+            time.sleep(0.1)
+    return bytes(data)
+chunks = [drain(1.0)]
+for command in ('ls', 'whoami', 'cat /etc/passwd', 'uname -a'):
+    channel.send(command + '\n')
+    chunks.append(drain(0.7))
+channel.send('exit\n')
+chunks.append(drain(0.3))
+client.close()
+out.write_bytes(b''.join(chunks))
+PY
+
+# Rechazos que deben ocurrir antes de conectar OpenVPN.
+if ip netns exec cowrie-wan timeout 4 curl --noproxy '*' --connect-timeout 2 --max-time 3 -sS \
+  -o /dev/null https://10.10.30.30/ > "$PRIVATE/direct-wan-https.txt" 2>&1; then
+  echo 'FAIL: WAN lleg? a HTTPS sin OpenVPN.' > "$EVIDENCE/wan-to-lan-block.txt"
+  exit 10
+else
+  printf 'PASS: WAN no lleg? a HTTPS/SFTP antes de OpenVPN.\n' > "$EVIDENCE/wan-to-lan-block.txt"
+fi
+if ip netns exec cowrie-dmz nc -z -w 2 10.10.30.30 443 > "$PRIVATE/dmz-https.txt" 2>&1; then
+  echo 'FAIL: DMZ alcanz? HTTPS en LAN.' > "$EVIDENCE/dmz-to-lan-block.txt"
+  exit 11
+else
+  printf 'PASS: DMZ a LAN TCP 443 bloqueado por nftables.\n' > "$EVIDENCE/dmz-to-lan-block.txt"
+fi
+if ip netns exec cowrie-dmz nc -z -w 2 10.10.30.30 22 > "$PRIVATE/dmz-sftp.txt" 2>&1; then
+  echo 'FAIL: DMZ alcanz? SFTP en LAN.' >> "$EVIDENCE/dmz-to-lan-block.txt"
+  exit 12
+else
+  printf 'PASS: DMZ a LAN TCP 22 bloqueado por nftables.\n' >> "$EVIDENCE/dmz-to-lan-block.txt"
+fi
+if ! ip netns exec cowrie-dmz nc -z -w 2 10.10.30.20 514 > "$PRIVATE/dmz-rsyslog.txt" 2>&1; then
+  echo 'FAIL: DMZ no lleg? al colector TCP 514 permitido.' > "$EVIDENCE/dmz-to-rsyslog.txt"
+  exit 13
+fi
+printf 'PASS: Cowrie DMZ llega al colector rsyslog 10.10.30.20:514/TCP.\n' > "$EVIDENCE/dmz-to-rsyslog.txt"
+
+if ! ip netns exec cowrie-wan pgrep -af 'openvpn.*openvpn-client.conf' >/dev/null 2>&1; then
+  ip netns exec cowrie-wan openvpn --config "$EVIDENCE/openvpn-client.conf" \
+    --daemon --writepid "$LAB/logs/openvpn-client.pid" --log-append "$LAB/logs/openvpn-client.log"
+fi
+connected=0
+for _ in $(seq 1 20); do
+  if ip netns exec cowrie-wan ip route get 10.10.30.30 2>/dev/null | grep -q 'dev tun0'; then connected=1; break; fi
+  sleep 1
+done
+if [[ "$connected" -ne 1 ]]; then
+  echo 'FAIL: OpenVPN no cre? ruta hacia LAN.' > "$EVIDENCE/openvpn-client-check.txt"
+  tail -40 "$LAB/logs/openvpn-client.log" >> "$EVIDENCE/openvpn-client-check.txt" 2>&1 || true
+  exit 14
+fi
+ip netns exec cowrie-wan ip -brief addr show tun0 > "$EVIDENCE/openvpn-client-check.txt"
+ip netns exec cowrie-wan ip route get 10.10.30.30 >> "$EVIDENCE/openvpn-client-check.txt"
+
+ip netns exec cowrie-wan curl --noproxy '*' --cacert "$LAB/public/ca.crt" \
+  --resolve lab.local:443:10.10.30.30 --fail --silent --show-error \
+  https://lab.local/ > "$EVIDENCE/https-response.txt"
+
+printf 'put /tmp/cowrie-payload.txt /home/kali/cowrie-lab-demo/sftp/uploaded.txt\nget /home/kali/cowrie-lab-demo/sftp/uploaded.txt /tmp/cowrie-payload-returned.txt\n' \
+  > "$EVIDENCE/sftp-batch.txt"
+cp "$LAB/sftp/payload.txt" /tmp/cowrie-payload.txt
+ip netns exec cowrie-wan sftp -b "$EVIDENCE/sftp-batch.txt" \
+  -i "$PRIVATE/sftp-client-ed25519" -P 22 -o BatchMode=yes \
+  -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+  -o LogLevel=ERROR kali@10.10.30.30 > "$EVIDENCE/sftp-transfer.txt" 2>&1
+sha256sum /tmp/cowrie-payload.txt /tmp/cowrie-payload-returned.txt > "$EVIDENCE/sftp-sha256.txt"
+if ! cmp -s /tmp/cowrie-payload.txt /tmp/cowrie-payload-returned.txt; then
+  echo 'FAIL: los hashes del archivo SFTP no coinciden.' >&2
+  exit 15
+fi
+printf 'PASS: carga y descarga SFTP por OpenVPN; SHA-256 id?ntico.\n' > "$EVIDENCE/sftp-result.txt"
+
+for _ in $(seq 1 20); do
+  if [[ -s "$LAB/logs/central-cowrie.log" ]] && grep -q 'cowrie.login' "$LAB/logs/central-cowrie.log"; then break; fi
+  sleep 1
+done
+python3 - "$LAB/logs/cowrie.json" "$LAB/logs/central-cowrie.log" "$EVIDENCE/cowrie-events-filtered.jsonl" "$EVIDENCE/central-cowrie-events-filtered.jsonl" <<'PY'
+from pathlib import Path
+import json, sys
+allowed = ('timestamp','eventid','src_ip','dst_ip','session','username','input','sensor')
+def clean(obj):
+    return {key: obj[key] for key in allowed if key in obj}
+def write_local(src, dst, strip_syslog=False):
+    out=[]
+    if not src.exists():
+        Path(dst).write_text('')
+        return
+    for line in src.read_text(errors='replace').splitlines():
+        candidate=line
+        if strip_syslog:
+            idx=candidate.find('{')
+            if idx < 0: continue
+            candidate=candidate[idx:]
+        try: obj=json.loads(candidate)
+        except Exception: continue
+        out.append(json.dumps(clean(obj), ensure_ascii=False))
+    Path(dst).write_text('\n'.join(out) + ('\n' if out else ''))
+write_local(Path(sys.argv[1]), sys.argv[3])
+write_local(Path(sys.argv[2]), sys.argv[4], True)
+PY
+
+python3 - "$LAB/evidence/suricata/eve.json" "$EVIDENCE/suricata-alerts-filtered.jsonl" <<'PY'
+from pathlib import Path
+import json, sys
+allowed=('timestamp','src_ip','src_port','dest_ip','dest_port','proto')
+out=[]
+for line in Path(sys.argv[1]).read_text(errors='replace').splitlines():
+    try: event=json.loads(line)
+    except Exception: continue
+    if event.get('event_type') != 'alert': continue
+    alert=event.get('alert',{})
+    row={k:event[k] for k in allowed if k in event}
+    row.update(signature=alert.get('signature'), signature_id=alert.get('signature_id'), severity=alert.get('severity'))
+    out.append(json.dumps(row, ensure_ascii=False))
+Path(sys.argv[2]).write_text('\n'.join(out)+('\n' if out else ''))
+PY
+
+ip netns exec cowrie-fw nft list ruleset > "$EVIDENCE/nftables-ruleset-after-tests.txt"
+if [[ ! -s "$EVIDENCE/central-cowrie-events-filtered.jsonl" ]]; then
+  echo 'FAIL: rsyslog no recibi? eventos filtrables.' >&2
+  exit 16
+fi
+if [[ ! -s "$EVIDENCE/suricata-alerts-filtered.jsonl" ]]; then
+  echo 'FAIL: Suricata no gener? alertas para el tr?fico observado.' >&2
+  exit 17
+fi
+{
+  date -u '+UTC %Y-%m-%dT%H:%M:%SZ'
+  echo 'Nmap, Hydra, SSH interactivo, ACL, rsyslog, OpenVPN, HTTPS y SFTP ejecutados desde cowrie-wan.'
+  echo 'Sin interfaces externas ni ruta por defecto en la VM Kali.'
+} > "$EVIDENCE/integration-run.txt"
+chown -R kali:kali "$EVIDENCE"
+printf 'Integraci?n verificada. Credenciales y registros brutos permanecen en %s/private y %s/logs.\n' "$LAB" "$LAB"

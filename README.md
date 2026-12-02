@@ -1,20 +1,25 @@
-# Cowrie · Proyecto final
+# Cowrie · proyecto final
 
-Plan de trabajo de 24 horas para montar en VMware un laboratorio aislado de seguridad e integridad, comprobar sus controles y grabar una sola demostración narrada en español con OBS.
+Entrega local para un laboratorio aislado en una VM Kali. La topología usa namespaces de red y nftables; comparte el núcleo Linux y no reemplaza pfSense ni una topología de varias VMs.
 
-## Archivos
+## Contenido versionado
 
-- [Plan de 24 horas](PLAN_24_HORAS.md): arquitectura, pasos por hora, comprobaciones y cierre.
-- [Instrucciones para Luna](PROMPT_LUNA_24H.md): encargo listo para iniciar el trabajo en un solo chat.
-- [Guion de voz](GUION_DEMO.txt): texto en español para generar la narración con Sabina `es-MX`.
-- [Generador de voz](scripts/generar-narracion.ps1): crea un WAV local leyendo el guion en voz Sabina.
-- [Plantilla de pruebas](plantillas/matriz-pruebas.md): resultados que Luna deberá verificar durante la corrida.
-- [Guía entregada](referencias/Guia_Honeypot_Cowrie.pdf): documento base del proyecto.
+- PLAN_24_HORAS.md — plan por hitos para que Luna trabaje en una ventana de hasta 24 h.
+- PROMPT_LUNA_24H.md — encargo listo para usar, con el estado inicial y los límites del laboratorio.
+- GUION_DEMO.txt — texto de locución por escenas para Microsoft Sabina.
+- scripts/generar-narracion.ps1 — genera el WAV por escenas y sincroniza los cues del deck.
+- scripts/lab-kali-*.sh — instalación, configuración y pruebas dentro de Kali.
+- plantillas/ — formatos para la bitácora y la matriz de pruebas.
+- referencias/Guia_Honeypot_Cowrie.pdf — guía de referencia compartida para el proyecto.
 
-## Entrega esperada
+## Entrega local
 
-El resultado final es un video `Demo_Proyecto_Final.mp4` de 6 a 8 minutos con una prueba real del flujo Kali → pfSense → Cowrie, registros en el servidor central, alerta de Suricata, aislamiento de la LAN y servicios HTTPS, SFTP y VPN.
+El video OBS, el WAV, la presentación, la matriz completada, la bitácora y la evidencia filtrada se guardan en `entrega/`. Esa carpeta está ignorada por Git y no forma parte de este repositorio público.
 
-El video, las VMs, las llaves, las contraseñas de prueba, los registros y las capturas se guardan localmente. GitHub contiene los documentos del plan y la guía, no las máquinas virtuales ni los archivos grandes de evidencia.
+## Resultados
 
-Este repositorio parte de la guía técnica proporcionada, no de una rúbrica oficial. Cubre sus componentes y pruebas indicados. La calificación final depende de la rúbrica del curso y de los resultados que se obtengan en el laboratorio.
+Nmap y Hydra probaron el destino WAN virtual. Cowrie registró login y comandos emulados. Suricata generó 61 alertas con reglas locales. rsyslog recibió eventos por TCP 514. nftables bloqueó DMZ→LAN TCP 22/443 y WAN no alcanzó HTTPS/SFTP antes de la VPN. OpenVPN habilitó HTTPS con CA privada y SFTP con SHA-256 coincidente.
+
+Todo se probó dentro de cuatro namespaces de una VM Kali. El colector y el servicio HTTPS/SFTP usan dos direcciones alias dentro del mismo namespace LAN. No se instaló pfSense y no hay VMs separadas para WAN/DMZ/LAN. Revisa la matriz antes de reutilizar resultados; no describas las reglas locales de Suricata como cobertura general.
+
+Este repositorio contiene la documentación y scripts del laboratorio. Los videos, audios, VMs, llaves, credenciales ficticias y logs permanecen locales e ignorados por Git.

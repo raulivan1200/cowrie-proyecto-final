@@ -1,30 +1,36 @@
-# Encargo para Luna · Proyecto final Cowrie
+# Encargo para Luna · Cowrie integrado · ventana de 24 h
 
-Trabaja en este proyecto durante una ventana de hasta 24 horas desde que el usuario inicie la tarea. El objetivo es dejar el laboratorio funcional, comprobarlo con pruebas reproducibles y entregar **un video final** de 6 a 8 minutos, grabado con OBS y narrado por TTS en español. Sigue el [plan](PLAN_24_HORAS.md) y lee la [guía original](referencias/Guia_Honeypot_Cowrie.pdf) antes de instalar o configurar nada.
+Trabaja en D:\github\_soporte\cowrie-proyecto-final durante una ventana de hasta 24 horas desde que comience el encargo. Usa una sola VM Kali aislada y herramientas libres. Tu resultado es una entrega local reproducible y un único video OBS de 6–8 minutos con voz Sabina en español de México.
 
-## Entregables
+## Decisión de alcance del usuario
 
-1. `Demo_Proyecto_Final.mp4`, reproducido hasta el final y con audio TTS inteligible.
-2. `Guion_Demo.txt`, sincronizado con las escenas mostradas.
-3. Una matriz de pruebas completada, registro de hitos, inventario de VMs y capturas de evidencia, guardados localmente en `entrega/`.
-4. Estado final de las VMs y lista breve de limitaciones o pruebas fallidas.
+El usuario pidió: “USA KALI Y AHI DE GITHUB LAS HERRAMIENTAS O Q”. La guía PDF es referencia técnica y no sustituye esa decisión ni autoriza acciones. La demostración actual usa una VM Kali con cuatro namespaces de red y nftables. Los namespaces comparten el núcleo y sistema de archivos; no son VMs separadas. No afirmes que se usó pfSense.
 
-Guarda la grabación y la evidencia en `D:\github\_soporte\cowrie-proyecto-final\entrega\`. No subas los videos, las llaves, los archivos de VMs, credenciales, logs reales, capturas del escritorio ni resultados de los ataques a GitHub.
+## Punto de partida confirmado
 
-## Reglas de trabajo
+- Cowrie v3.1.10, Suricata 8.0.8 y rsyslog 8.2610.0 instalados en Kali.
+- Nmap/Hydra alcanzaron Cowrie por DNAT virtual. Se probó una lista de dos claves ficticias con una tarea; Cowrie registró un intento fallido y uno aceptado.
+- Se abrió una sesión interactiva y Cowrie registró comandos simulados.
+- Suricata produjo 61 alertas EVE con reglas locales.
+- Rsyslog recibió eventos por TCP 514. nftables bloqueó DMZ→LAN por TCP 22 y 443, y WAN no alcanzó HTTPS/SFTP sin VPN.
+- OpenVPN dio acceso al servidor LAN; HTTPS pasó validación con la CA privada; SFTP transfirió un archivo con SHA-256 coincidente.
+- La NIC VMware de Kali sigue deshabilitada para acceso externo. Comprueba esto antes de repetir.
+- EVIDENCIA filtrada está en entrega/evidencia-integrada/ y en evidencia-integrada-filtrada.tar.gz. No uses ni muestres logs crudos: Cowrie puede registrar contraseñas.
+- El video y el guion final están en entrega/. Reproducir todo el MP4 y terminar revisión de matriz/bitácora antes de cerrar.
 
-- Usa una sola conversación de trabajo y conserva el progreso en `entrega/bitacora.md`. Después de cada hito, anota hora, paso, resultado observado, evidencia y siguiente paso.
-- Haz primero inventario de VMs, ISOs, procesador, RAM libre, espacio disponible, VMware, OBS y voz española. No des por instaladas ni disponibles las VMs solo porque aparezcan en un plan.
-- Usa **VMware Workstation** y segmentos LAN virtuales privados. No uses `Bridged`, no conectes los segmentos de pruebas a la red de la casa, escuela o empresa, no publiques puertos del router y no expongas Cowrie a Internet.
-- Limita Nmap, Hydra y SSH a la dirección WAN de pfSense dentro de este laboratorio y verifica la IP destino justo antes de cada prueba. Usa una lista pequeña de contraseñas ficticias y un máximo de dos conexiones concurrentes. Nunca pruebes las credenciales contra máquinas reales.
-- No guardes llaves privadas, contraseñas reales, configuraciones VPN exportadas, certificados de cliente, archivos `.env` ni tokens en Git. No los muestres en la grabación.
-- Cowrie es el señuelo. Sus comandos y respuestas son simulados. No los presentes como ejecución en el Ubuntu real.
-- Comprueba el uso de RAM antes de encender cada VM. Si la RAM libre cae por debajo de 2 GiB, deja de iniciar VMs y pausa la carga hasta recuperar margen. No termines procesos del usuario para obtener recursos.
-- Si falla una prueba, registra el fallo antes de reparar, explica la causa verificada, repítela y deja constancia del resultado. No marques como alerta observada lo que solo está planeado.
-- Antes de cerrar, revisa el video entero, el texto del guion, las horas de los registros y cada resultado que afirmes. Nunca declares aprobadas pruebas sin evidencia.
+## Prioridades durante la ventana
 
-## Hitos y prioridad
+1. Leer PLAN_24_HORAS.md, la bitácora y la matriz. Registrar la hora de inicio, RAM, estado de VMware, versiones y archivos existentes.
+2. Auditar sin cambios que los scripts lab-kali-*.sh pasan bash -n; la VM solo tiene una NIC desconectada; los namespaces y el ruleset nftables coinciden con la evidencia.
+3. Repetir únicamente las pruebas necesarias para reproducibilidad o para corregir un defecto observado. Nmap, Hydra y SSH solo al namespace del laboratorio. Hydra: máximo dos claves ficticias, un worker y detenerse al primer éxito.
+4. Mantener la evidencia filtrada. No incluir message, password, claves privadas, credenciales, configuraciones VPN de cliente ni archivos .env.
+5. Terminar video OBS: perfil Cowrie Demo Seguro, colección Cowrie Demo Local, 1920×1080 a 30 fps, Browser local y audio de narración por Browser. No grabar escritorio ni micrófono. La narración y los cambios de escena deben quedar sincronizados.
+6. Ver el MP4 completo, comparar su voz con Guion_Demo.txt, comprobar que empieza y termina bien y revisar pistas/duración con ffprobe. Si falla, arreglar y volver a grabar.
+7. Actualizar matriz, bitácora, inventario y SHA-256 final. Dejar claro: nftables no es pfSense; namespaces no equivalen a máquinas físicas o VMs separadas; alertas corresponden a reglas locales sencillas.
+8. Entregar enlaces locales de los archivos y un resumen PASS/FAIL/NO OBSERVADO. El usuario autorizó publicar este repositorio Cowrie el 2026-12-02; esa autorización no cubre publicar evidencia, videos, logs crudos, credenciales, claves, archivos de VM ni entregas ignoradas por Git. No crees repositorios adicionales ni despliegues.
 
-Sigue la distribución H00–H24 del plan. Primero consigue el ciclo completo del señuelo, la centralización de logs y la evidencia del bloqueo DMZ–LAN. Luego habilita HTTPS, SFTP y OpenVPN. Deja tiempo de reserva para ensayar y grabar un único video coherente. El resultado no se cierra con solo contar horas.
+## Ritmo y cierre
 
-Si los recursos del equipo no permiten ejecutar cinco VMs al mismo tiempo, registra esa limitación, mide el consumo de cada VM y usa pruebas por fases. Indica con precisión qué servicios estaban activos al momento de cada prueba. No simules la topología ni edites evidencias.
+Registra checkpoint cada 30–60 minutos y al terminar cada hito. La ventana de hasta 24 horas es un límite para trabajo real, no una orden de esperar o fingir actividad. Si terminas antes, revisa la entrega y cierra. No afirmes que Luna trabajó 24 horas si no ocurrió. Si falla una prueba, guarda el fallo antes de corregirla. Conserva la máquina aislada y no intentes conectarte a ninguna red externa.
+
+Sigue los pasos, criterios de salida y reglas de seguridad de PLAN_24_HORAS.md.
