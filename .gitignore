@@ -1,0 +1,41 @@
+# VMs, discos virtuales y exportaciones
+*.vdi
+*.vmdk
+*.vhd
+*.vhdx
+*.ova
+*.ovf
+*.vmx
+*.nvram
+
+# Grabaciones, audio y renderizados de la entrega
+entrega/
+*.mkv
+*.mp4
+*.mov
+*.wav
+*.flac
+*.mp3
+
+# Capturas, tráfico y registros con datos de la corrida
+evidencias/
+pcap/
+*.pcap
+*.pcapng
+*.log
+*.jsonl
+cowrie.json
+
+# Certificados con claves privadas y credenciales
+*.key
+*.pem
+*.crt
+*.cer
+*.csr
+*.p12
+*.pfx
+*.ppk
+*.mobileconfig
+*.ovpn
+.env
+userdb.txt

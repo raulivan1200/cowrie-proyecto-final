@@ -1,0 +1,36 @@
+PROYECTO FINAL: HONEYPOT COWRIE
+Duración estimada: 6 a 8 minutos.
+Narración en español de México con Microsoft Sabina Desktop.
+El texto entre corchetes indica lo que se muestra y no se narra.
+
+[0:00. Mostrar título y diagrama completo.]
+Hola. En esta demostración presentamos un laboratorio aislado de seguridad e integridad. La red de pruebas conecta Kali con pfSense. El firewall separa la WAN de laboratorio, la DMZ y la LAN. En la DMZ se encuentra Cowrie, un señuelo de SSH. En la LAN se encuentran el colector de registros y un servidor de servicios.
+
+[0:40. Mostrar interfaces, NAT y regla asociada de pfSense.]
+La conexión dirigida al puerto veintidós de la WAN de laboratorio se redirige al puerto dos mil doscientos veintidós de Cowrie. La regla que vemos pertenece a esta red virtual. No apunta al router ni a un servidor fuera del laboratorio.
+
+[1:30. Mostrar Nmap y después la sesión SSH de Kali en Cowrie.]
+Desde la VM Kali hacemos un escaneo limitado contra la dirección WAN de pfSense del laboratorio. Después realizamos intentos de inicio de sesión SSH con una lista pequeña de contraseñas ficticias. La sesión termina en Cowrie. Las órdenes que aparecen en la terminal son parte de la simulación del señuelo, no se ejecutan en el sistema Ubuntu real.
+
+[2:15. Dentro de la sesión simulada, mostrar ls, whoami, cat de passwd y uname.]
+Aquí escribimos unas órdenes habituales para observar qué registra Cowrie. Cowrie registra los intentos de acceso y los comandos simulados. Esto nos permite estudiar la conducta observada sin entregar al usuario atacante acceso a los servicios internos.
+
+[3:00. Mostrar cowrie.json y luego el archivo del colector.]
+El evento de prueba queda registrado localmente por Cowrie en formato JSON. El servicio rsyslog lo envía por TCP en el puerto quinientos catorce al servidor central. Buscamos el mismo usuario ficticio y la misma hora en ambos extremos para verificar la recepción.
+
+[3:40. Mostrar alertas de Suricata con su firma y hora.]
+Suricata inspecciona el tráfico visible en la interfaz del laboratorio. En esta prueba mostramos el resultado que realmente generaron sus reglas. Cowrie registra la autenticación dentro del señuelo. Como la sesión SSH va cifrada, una alerta de red no demuestra que Suricata leyó la contraseña o las órdenes escritas.
+
+[4:15. Mostrar las reglas DMZ y los resultados de conexión.]
+La DMZ tiene una excepción para que Cowrie mande sus registros al colector. Un intento independiente desde la DMZ hacia un servicio de la LAN está bloqueado por el firewall. Correlacionamos el resultado de la conexión con la regla y su registro en pfSense.
+
+[4:50. Mostrar cliente conectado a OpenVPN, navegador HTTPS y SFTP.]
+Conectamos el cliente de demostración a OpenVPN. Desde la conexión autorizada abrimos el sitio HTTPS con un certificado firmado por la autoridad de certificación propia del laboratorio. Después transferimos por SFTP un archivo de prueba y comparamos el hash SHA doscientos cincuenta y seis de origen y destino.
+
+[6:10. Mostrar WAN sin VPN intentando HTTPS/SFTP y el resumen de resultados.]
+Sin la VPN, los servicios internos no quedan disponibles desde la WAN de prueba. En el video mostramos qué controles pasaron, cuáles generaron alertas y qué resultado no se observó. Todas las conexiones de esta demostración se limitaron a equipos y direcciones del laboratorio aislado.
+
+[6:45. Mostrar el diagrama final.]
+En resumen, el laboratorio integra un señuelo Cowrie, segmentación en pfSense, detección con Suricata, centralización de registros con rsyslog, HTTPS con una CA propia, SFTP y acceso remoto mediante OpenVPN. La bitácora y las evidencias respaldan los resultados que acabamos de presentar.
+
+FIN
