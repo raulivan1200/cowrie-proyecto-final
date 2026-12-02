@@ -1,25 +1,71 @@
-# Cowrie · proyecto final
+# Laboratorio de red con Cowrie
 
-Entrega local para un laboratorio aislado en una VM Kali. La topología usa namespaces de red y nftables; comparte el núcleo Linux y no reemplaza pfSense ni una topología de varias VMs.
+Proyecto de ciberseguridad que integra un señuelo SSH, filtrado de tráfico y registro centralizado en una red de pruebas aislada. El laboratorio se ejecutó en una sola máquina virtual Kali Linux mediante espacios de nombres de red.
 
-## Contenido versionado
+## Diseño
 
-- PLAN_24_HORAS.md — plan por hitos para que Luna trabaje en una ventana de hasta 24 h.
-- PROMPT_LUNA_24H.md — encargo listo para usar, con el estado inicial y los límites del laboratorio.
-- GUION_DEMO.txt — texto de locución por escenas para Microsoft Sabina.
-- scripts/generar-narracion.ps1 — genera el WAV por escenas y sincroniza los cues del deck.
-- scripts/lab-kali-*.sh — instalación, configuración y pruebas dentro de Kali.
-- plantillas/ — formatos para la bitácora y la matriz de pruebas.
-- referencias/Guia_Honeypot_Cowrie.pdf — guía de referencia compartida para el proyecto.
+```mermaid
+flowchart LR
+  subgraph Kali[Una máquina virtual Kali aislada]
+    WAN[cowrie-wan<br/>Cliente de pruebas]
+    FW[cowrie-fw<br/>nftables · Suricata · OpenVPN]
+    DMZ[cowrie-dmz<br/>Cowrie]
+    LAN[cowrie-lan<br/>rsyslog · HTTPS · SFTP]
+    WAN -->|SSH TCP 22| FW
+    FW -->|DNAT TCP 2222| DMZ
+    DMZ -->|Eventos TCP 514| LAN
+    WAN -->|Túnel VPN| FW
+    FW -->|TCP 22 y 443 permitidos por VPN| LAN
+  end
+```
 
-## Entrega local
+Los cuatro espacios de nombres están conectados con interfaces virtuales `veth`. Comparten el núcleo y el sistema de archivos de Kali; no son máquinas virtuales independientes. La dirección `10.10.30.20` del colector y `10.10.30.30` de los servicios son alias de una misma interfaz en `cowrie-lan`.
 
-El video OBS, el WAV, la presentación, la matriz completada, la bitácora y la evidencia filtrada se guardan en `entrega/`. Esa carpeta está ignorada por Git y no forma parte de este repositorio público.
+## Resultados observados
 
-## Resultados
+| Prueba | Resultado de la corrida |
+|---|---|
+| Acceso SSH al señuelo | Nmap encontró abierto `192.168.10.2:22`; nftables redirigió la conexión a Cowrie en `10.10.20.10:2222`. |
+| Intentos de acceso | Hydra probó dos contraseñas ficticias, con una tarea concurrente, y encontró una combinación válida. |
+| Registro de sesión | Cowrie guardó el acceso y los comandos introducidos. Las respuestas fueron emuladas por el señuelo. |
+| Detección de red | Suricata generó 61 alertas con reglas locales del laboratorio. |
+| Registro central | rsyslog recibió eventos de Cowrie por TCP 514. |
+| Separación de segmentos | nftables bloqueó conexiones de la DMZ a la LAN por TCP 22 y 443; permitió el envío al colector por TCP 514. |
+| Acceso a servicios | Sin VPN, el cliente WAN no alcanzó HTTPS ni SFTP. Por OpenVPN, HTTPS validó el certificado de la CA local y SFTP transfirió un archivo cuyo SHA-256 coincidió en origen y destino. |
 
-Nmap y Hydra probaron el destino WAN virtual. Cowrie registró login y comandos emulados. Suricata generó 61 alertas con reglas locales. rsyslog recibió eventos por TCP 514. nftables bloqueó DMZ→LAN TCP 22/443 y WAN no alcanzó HTTPS/SFTP antes de la VPN. OpenVPN habilitó HTTPS con CA privada y SFTP con SHA-256 coincidente.
+Las cifras corresponden a una corrida. Las alertas locales no miden la eficacia general de Suricata.
 
-Todo se probó dentro de cuatro namespaces de una VM Kali. El colector y el servicio HTTPS/SFTP usan dos direcciones alias dentro del mismo namespace LAN. No se instaló pfSense y no hay VMs separadas para WAN/DMZ/LAN. Revisa la matriz antes de reutilizar resultados; no describas las reglas locales de Suricata como cobertura general.
+## Componentes
 
-Este repositorio contiene la documentación y scripts del laboratorio. Los videos, audios, VMs, llaves, credenciales ficticias y logs permanecen locales e ignorados por Git.
+- Kali Linux 2026.3 y Cowrie 3.1.10.
+- nftables para NAT y filtrado entre segmentos.
+- Suricata 8.0.8 para inspección y alertas.
+- rsyslog 8.2610.0 para recibir eventos por TCP.
+- OpenVPN, HTTPS con una autoridad certificadora local y SFTP para las pruebas de acceso remoto.
+- Nmap y Hydra para generar tráfico de prueba dentro del laboratorio.
+
+## Ejecución
+
+Los scripts requieren Kali Linux, privilegios de administrador y Cowrie instalado en `/home/kali/cowrie`. Instala también las herramientas indicadas arriba. Antes de empezar, desconecta el adaptador externo de la máquina virtual: el primer script se detiene si Kali tiene una ruta IPv4 predeterminada.
+
+Desde la carpeta del repositorio, ejecuta en orden:
+
+```bash
+sudo bash scripts/lab-kali-netns-up.sh
+sudo bash scripts/lab-kali-services-up.sh
+sudo bash scripts/lab-kali-optional-services-up.sh
+sudo bash scripts/lab-kali-integration-tests.sh
+```
+
+Las pruebas de Nmap, Hydra y SSH apuntan únicamente al espacio de nombres del laboratorio. No conectes la máquina virtual a redes domésticas, escolares o públicas.
+
+## Archivos
+
+- `scripts/`: configuración de la red, servicios y pruebas integradas.
+- `GUION_DEMO.txt`: texto de la demostración por escenas.
+- `scripts/generar-narracion.ps1`: generador local de voz y sincronización de escenas.
+- `referencias/Guia_Honeypot_Cowrie.pdf`: guía de referencia del proyecto.
+
+## Alcance
+
+La guía de referencia plantea una arquitectura con pfSense y varias máquinas virtuales. La corrida documentada usó nftables y espacios de nombres dentro de una VM Kali. Cowrie emuló los comandos de la sesión; estos no se ejecutaron en un servidor real.
