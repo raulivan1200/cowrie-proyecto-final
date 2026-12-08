@@ -5,7 +5,8 @@ Proyecto defensivo para observar intentos SSH con Cowrie y comprobar filtrado, V
 ## Abrir la demo con un clic
 
 - **Desde cualquier navegador:** [abrir la demo web](https://raulivan1200.github.io/cowrie-proyecto-final/). Incluye topología, resultados, informe, presentación y video.
-- **Descargar todo el material:** [paquete de entrega ZIP · 14 MB](https://raulivan1200.github.io/cowrie-proyecto-final/demo/downloads/Paquete_Cowrie_Entrega_2026-12-08-v7.zip). Incluye scripts, evidencia filtrada, propuesta de topología, informe, presentación y video; no incluye discos de máquinas virtuales.
+- **Para exponer:** [presentación y guion en ZIP](https://raulivan1200.github.io/cowrie-proyecto-final/demo/downloads/Presentacion_Cowrie.zip).
+- **Entrega técnica anterior:** [paquete v7](https://raulivan1200.github.io/cowrie-proyecto-final/demo/downloads/Paquete_Cowrie_Entrega_2026-12-08-v7.zip).
 - **Windows:** doble clic en [`ABRIR-DEMO.bat`](ABRIR-DEMO.bat).
 - **Linux o macOS:** ejecuta `bash abrir-demo.sh`.
 - También puedes abrir [`demo/index.html`](demo/index.html) en un navegador.
@@ -102,8 +103,8 @@ La matriz verifica TCP 22/443 desde WAN, SSH admin TCP 2200 solo desde LAN, fija
 - [Informe técnico y revisión de cumplimiento](docs/INFORME_TECNICO_FINAL.md).
 - [Resultados filtrados de la corrida verificada](docs/EVIDENCIA_CORRIDA_2026-12-08.md).
 - [Evidencia detallada de SSH admin TCP 2200 y reglas](docs/EVIDENCIA_CORRIDA_2026-12-08.md#resultados-verificados).
-- [Presentación editable para la defensa](docs/Defensa-Cowrie.pptx).
-- [Guion de defensa y preguntas](docs/GUION_DEFENSA.md).
+- [Presentación editable](docs/Defensa-Cowrie.pptx).
+- [Guion de la presentación](docs/GUION_DEFENSA.md).
 - [Portal de demo](demo/index.html).
 - [Video de respaldo](video/Demo_Proyecto_Final.mp4) · grabado el 2 de diciembre; no muestra el túnel SSH validado después.
 - [Guion del video](GUION_DEMO.txt).

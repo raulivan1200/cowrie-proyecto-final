@@ -6,13 +6,13 @@
   <meta name="color-scheme" content="dark">
   <title>Laboratorio Cowrie · Demo</title>
   <style>
-    :root{color-scheme:dark;--bg:#071323;--panel:#101f34;--line:#2b405d;--ink:#edf4ff;--muted:#b1c2d9;--cyan:#62ddd0;--blue:#83b7ff;--green:#72dfad;--amber:#ffd182;--red:#ff8592}
-    *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#071323,#0b1c31 55%,#102946);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+    :root{color-scheme:dark;--bg:#16131d;--panel:#231d2b;--line:#524363;--ink:#f0ebde;--muted:#d0c5da;--cyan:#d9ff3f;--blue:#b28aff}
+    *{box-sizing:border-box}body{margin:0;border-top:8px solid var(--blue);background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
     main{max-width:1180px;margin:auto;padding:32px 22px 64px}header{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;padding:26px 0 30px;border-bottom:1px solid var(--line)}
     h1{font-size:clamp(2rem,4vw,3.5rem);line-height:1.08;margin:8px 0 12px;max-width:780px}h2{font-size:1.4rem;margin:0 0 12px}h3{font-size:1rem;margin:0 0 6px}.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase}.muted{color:var(--muted)}
-    a{color:var(--cyan)}.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.button{display:inline-block;padding:11px 16px;border:1px solid #4b6c8e;border-radius:8px;background:#132941;color:var(--ink);text-decoration:none;font-weight:700}.button.primary{background:var(--cyan);border-color:var(--cyan);color:#06201f}
-    section{margin-top:28px;padding:22px;border:1px solid var(--line);border-radius:14px;background:rgba(16,31,52,.76)}.topology{width:100%;height:auto;display:block;margin-top:14px}.topology text{font-family:"Segoe UI",Arial,sans-serif;fill:var(--ink);font-size:18px}.topology .small{font-size:14px;fill:var(--muted)}.topology .node{fill:#142a44;stroke:#557392;stroke-width:2}.topology .accent{stroke:var(--cyan);stroke-width:3;fill:none}.topology .secondary{stroke:var(--blue);stroke-width:2;fill:none;stroke-dasharray:7 6}
-    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metric{padding:16px;border:1px solid var(--line);border-radius:10px;background:#0b192b}.metric strong{display:block;font-size:1.7rem;color:var(--cyan)}.status{display:inline-block;margin-top:8px;padding:3px 9px;border-radius:999px;background:#143c36;color:var(--green);font-size:.8rem;font-weight:700}.status.pending{background:#4a3922;color:var(--amber)}
+    a{color:var(--cyan)}.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.button{display:inline-block;padding:11px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-weight:700}.button.primary{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+    section{margin-top:28px;padding:22px;border:1px solid var(--line);background:var(--panel)}.topology{width:100%;height:auto;display:block;margin-top:14px}.topology text{font-family:"Segoe UI",Arial,sans-serif;fill:var(--ink);font-size:18px}.topology .small{font-size:14px;fill:var(--muted)}.topology .node{fill:var(--panel);stroke:var(--blue);stroke-width:2}.topology .accent{stroke:var(--cyan);stroke-width:3;fill:none}.topology .secondary{stroke:var(--blue);stroke-width:2;fill:none;stroke-dasharray:7 6}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metric{padding:16px;border:1px solid var(--line);background:var(--bg)}.metric strong{display:block;font-size:1.7rem;color:var(--cyan)}
     table{border-collapse:collapse;width:100%;margin-top:12px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--cyan);font-weight:700}video{width:100%;max-height:68vh;border-radius:10px;background:#02080f}footer{margin-top:28px;color:var(--muted);font-size:.92rem}
     @media(max-width:760px){header{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.topology text{font-size:24px}.topology .small{font-size:19px}section{padding:16px}}
   </style>
@@ -23,27 +23,27 @@
     <div>
       <div class="eyebrow">Seguridad e Integridad de Sistemas · Proyecto final</div>
       <h1>Laboratorio aislado con Cowrie</h1>
-      <p class="muted">Recorrido completo del laboratorio y resultados de la corrida aislada del 8 de diciembre. Cowrie respondió comandos de forma emulada dentro de una VM Kali.</p>
+      <p class="muted">Así seguimos una conexión SSH hasta el señuelo y comprobamos qué tráfico permitió el firewall.</p>
       <div class="buttons">
         <a class="button primary" href="../video/Demo_Proyecto_Final.mp4">Reproducir demo</a>
         <a class="button" href="../README.md">Abrir documentación</a>
-        <a class="button" href="../docs/INFORME_TECNICO_FINAL.md">Revisar cumplimiento</a>
-        <a class="button" href="../docs/EVIDENCIA_CORRIDA_2026-12-08.md">Ver resultados verificados</a>
-        <a class="button" href="../docs/Defensa-Cowrie.pptx">Descargar presentación</a>
-        <a class="button" href="https://raulivan1200.github.io/cowrie-proyecto-final/demo/downloads/Paquete_Cowrie_Entrega_2026-12-08-v7.zip">Descargar paquete completo · 14 MB</a>
+        <a class="button" href="../docs/INFORME_TECNICO_FINAL.md">Abrir informe</a>
+        <a class="button" href="../docs/EVIDENCIA_CORRIDA_2026-12-08.md">Ver resultados de QA6</a>
+        <a class="button" href="../docs/Defensa-Cowrie.pptx" download="Presentacion-Cowrie.pptx">Descargar presentación</a>
+        <a class="button" href="downloads/Presentacion_Cowrie.zip">Presentación y guion en ZIP</a>
         <a class="button" href="https://github.com/raulivan1200/cowrie-proyecto-final">Abrir proyecto en GitHub</a>
       </div>
     </div>
-    <div class="eyebrow">Integración verificada<br>8 de diciembre de 2026</div>
+    <div class="eyebrow">Pruebas del<br>8 de diciembre de 2026</div>
   </header>
 
   <section>
-    <h2>Topología ejecutada</h2>
-    <p class="muted">Una VM Kali contiene cuatro namespaces de red conectados por interfaces virtuales. Comparten kernel y sistema de archivos. El diagrama representa segmentos simulados, no cuatro VMs independientes ni una instalación de pfSense.</p>
+    <h2>Montaje en Kali</h2>
+    <p class="muted">Usamos una sola VM Kali con cuatro espacios de red conectados por interfaces virtuales.</p>
     <svg class="topology" viewBox="0 0 1120 350" role="img" aria-labelledby="diagramTitle diagramDesc">
       <title id="diagramTitle">Topología ejecutada del laboratorio Cowrie</title>
-      <desc id="diagramDesc">Cliente WAN a firewall nftables con Suricata y OpenVPN; el firewall reenvía SSH a Cowrie en DMZ y limita el acceso a servicios y logs en LAN.</desc>
-      <rect x="12" y="18" width="1096" height="316" rx="18" fill="#0a1729" stroke="#39516f" stroke-width="2"/>
+      <desc id="diagramDesc">El firewall recibe la conexión desde WAN, la redirige a Cowrie en la DMZ y controla qué tráfico llega a la LAN.</desc>
+      <rect x="12" y="18" width="1096" height="316" rx="18" fill="#16131d" stroke="#524363" stroke-width="2"/>
       <text x="36" y="52" class="small">VM Kali Linux aislada · kernel y sistema de archivos compartidos</text>
       <rect class="node" x="36" y="116" width="206" height="132" rx="12"/>
       <text x="58" y="154">WAN · cliente</text><text x="58" y="184" class="small">192.168.10.50</text><text x="58" y="214" class="small">Nmap · Hydra · VPN</text>
@@ -62,41 +62,36 @@
   </section>
 
   <section>
-    <h2>Topología sugerida por la guía del proyecto</h2>
-    <p class="muted">La guía recomienda cinco VMs y coloca OpenVPN y Suricata en pfSense u OPNsense. Esta es la arquitectura de referencia para la defensa; la corrida verificada aún es una VM con namespaces.</p>
+    <h2>Propuesta de cinco máquinas</h2>
+    <p class="muted">El diseño separa los servicios y el colector en dos máquinas de la LAN. El montaje queda pendiente.</p>
     <table>
       <thead><tr><th>Máquina</th><th>Red</th><th>Función</th></tr></thead>
       <tbody>
         <tr><td>Kali Linux</td><td>WAN</td><td>Cliente de las pruebas de seguridad.</td></tr>
         <tr><td>pfSense u OPNsense</td><td>WAN, DMZ y LAN</td><td>Firewall, NAT, ACL, Suricata y OpenVPN.</td></tr>
-        <tr><td>Ubuntu Honeypot</td><td>DMZ</td><td>Cowrie en TCP 2222, OpenSSH admin en TCP 2200; TCP 22 externo se redirige al señuelo.</td></tr>
+        <tr><td>Ubuntu con Cowrie</td><td>DMZ</td><td>Señuelo SSH en TCP 2222 y administración en TCP 2200.</td></tr>
         <tr><td>Ubuntu Servicios</td><td>LAN</td><td>HTTPS, SFTP y CA propia.</td></tr>
         <tr><td>Ubuntu Logs</td><td>LAN</td><td>Recibe las bitácoras con rsyslog.</td></tr>
       </tbody>
     </table>
-    <p class="muted">El plan público de ICI ubica la materia en noveno semestre, pero no publica sus resultados de aprendizaje. No se encontró una confirmación escrita del profesor sobre la topología aprobada.</p>
   </section>
 
   <section>
     <h2>Resultados de la corrida del 8 de diciembre</h2>
     <div class="grid">
-      <div class="metric"><strong>61</strong>alertas Suricata con firmas locales<span class="status">QA6 · PASS</span></div>
-      <div class="metric"><strong>25</strong>eventos filtrados iguales en Cowrie y rsyslog<span class="status">SHA-256 verificado</span></div>
-      <div class="metric"><strong>1</strong>túnel SSH limitado a HTTPS y host key fijada<span class="status">PASS</span></div>
+      <div class="metric"><strong>2</strong>intentos de acceso en Cowrie</div>
+      <div class="metric"><strong>61</strong>alertas de Suricata por reglas locales</div>
+      <div class="metric"><strong>25</strong>eventos recibidos por rsyslog</div>
     </div>
     <table>
       <thead><tr><th>Control</th><th>Resultado observado</th></tr></thead>
       <tbody>
         <tr><td>Cowrie y rsyslog</td><td>25 eventos filtrados idénticos en ambos archivos. La consola Cowrie emula la sesión y no ejecuta comandos en un servidor real.</td></tr>
         <tr><td>Firewall y segmentación</td><td>WAN sin VPN y DMZ no alcanzaron LAN por TCP 22/443; Cowrie llegó al colector TCP 514.</td></tr>
-        <tr><td>Suricata</td><td>61 alertas de firmas locales en QA6. No representan ataques únicos ni eficacia general.</td></tr>
         <tr><td>SSH admin TCP 2200</td><td>Cliente LAN autenticó por clave y host key al OpenSSH real en la DMZ. WAN quedó bloqueada en ese puerto.</td></tr>
         <tr><td>OpenVPN, SSH y HTTPS</td><td>La host key pasó verificación; el túnel SSH solo reenvió HTTPS y la CA local validó el certificado.</td></tr>
         <tr><td>SFTP</td><td>Archivo ficticio transferido y recuperado por VPN con SHA-256 idéntico.</td></tr>
-        <tr><td>Alcance</td><td>Una VM Kali con cuatro namespaces. Esta página abre la demo; no inicia una VM remota ni representa pfSense o las cinco VMs sugeridas en la guía.</td></tr>
-        <tr><td>Reglas y bloqueo</td><td>DMZ→LAN TCP 22/443 bloqueado; la captura nftables posterior a las pruebas conserva reglas y contadores. <a href="../docs/evidencia/nftables-ruleset-after-tests-2026-12-08.txt">Ver snapshot</a>.</td></tr>
-        <tr><td>Lista final de la guía</td><td>7 de 7 puntos con evidencia en la simulación local. Esto no acredita cinco VMs ni una instalación pfSense. <a href="../docs/INFORME_TECNICO_FINAL.md#revisión-de-la-lista-de-la-guía">Ver alcance</a>.</td></tr>
-        <tr><td>Topología de referencia</td><td><a href="../referencias/Guia_Honeypot_Cowrie.pdf">La guía sugiere</a> cinco VMs. La corrida actual usa una VM con namespaces y no demuestra pfSense ni la topología aprobada.</td></tr>
+        <tr><td>Reglas y contadores</td><td><a href="../docs/evidencia/nftables-ruleset-after-tests-2026-12-08.txt">Abrir el registro de nftables después de las pruebas</a>.</td></tr>
       </tbody>
     </table>
   </section>
@@ -107,10 +102,9 @@
       <source src="../video/Demo_Proyecto_Final.mp4" type="video/mp4">
       Tu navegador no puede reproducir MP4. <a href="../video/Demo_Proyecto_Final.mp4">Abrir el archivo</a>.
     </video>
-    <p class="muted">7 min 38 s · H.264, 1920 × 1080, 30 fps. Se grabó el 2 de diciembre y no muestra las pruebas nuevas de SSH admin TCP 2200; consulta la evidencia QA6 enlazada arriba.</p>
+    <p class="muted">7 min 38 s. La prueba de administración por SSH está en los resultados del 8 de diciembre.</p>
   </section>
 
-  <footer>Laboratorio defensivo local. No conectes la VM a una red bridged. GitHub Pages abre el recorrido en cualquier navegador, pero no inicia las VMs. No se muestra una nota porque la rúbrica vigente de Aula Virtual no se pudo verificar.</footer>
 </main>
 </body>
 </html>
