@@ -10,7 +10,7 @@ if ip -4 route show default | grep -q .; then
   exit 3
 fi
 
-LAB=/home/kali/cowrie-lab-demo
+LAB="${COWRIE_LAB_DIR:-/home/kali/cowrie-lab-demo}"
 WAN=cowrie-wan
 FW=cowrie-fw
 DMZ=cowrie-dmz

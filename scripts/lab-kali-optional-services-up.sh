@@ -7,7 +7,7 @@ for ns in cowrie-fw cowrie-wan cowrie-dmz cowrie-lan; do
   ip netns list | awk '{print $1}' | grep -Fxq "$ns" || { echo "Falta namespace $ns." >&2; exit 4; }
 done
 
-LAB=/home/kali/cowrie-lab-demo
+LAB="${COWRIE_LAB_DIR:-/home/kali/cowrie-lab-demo}"
 PUB="$LAB/public"
 PRIV="$LAB/private"
 mkdir -p "$PUB" "$PRIV" "$LAB/sftp" "$LAB/logs"
@@ -60,7 +60,7 @@ fi
 
 [[ -s "$PRIV/sftp-host-ed25519" ]] || ssh-keygen -q -t ed25519 -N '' -f "$PRIV/sftp-host-ed25519"
 [[ -s "$PRIV/sftp-client-ed25519" ]] || ssh-keygen -q -t ed25519 -N '' -f "$PRIV/sftp-client-ed25519"
-printf '[10.10.30.30]:22 %s\n' "$(cat "$PRIV/sftp-host-ed25519.pub")" > "$LAB/evidence/sftp-known-hosts"
+printf '10.10.30.30 %s\n' "$(cat "$PRIV/sftp-host-ed25519.pub")" > "$LAB/evidence/sftp-known-hosts"
 cp "$PRIV/sftp-client-ed25519.pub" "$LAB/sftp/authorized_keys"
 chmod 600 "$PRIV"/*.key "$PRIV"/ta.key "$PRIV"/sftp-host-ed25519 "$PRIV"/sftp-client-ed25519
 chmod 600 "$LAB/sftp/authorized_keys"
@@ -139,7 +139,8 @@ class Handler(BaseHTTPRequestHandler):
         print('%s %s' % (self.client_address[0], fmt % args), flush=True)
 
 ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-ctx.load_cert_chain('/home/kali/cowrie-lab-demo/public/https.crt', '/home/kali/cowrie-lab-demo/private/https.key')
+lab = Path(__file__).resolve().parent
+ctx.load_cert_chain(lab / 'public/https.crt', lab / 'private/https.key')
 server = HTTPServer(('10.10.30.30', 443), Handler)
 server.socket = ctx.wrap_socket(server.socket, server_side=True)
 server.serve_forever()

@@ -23,15 +23,16 @@
     <div>
       <div class="eyebrow">Seguridad e Integridad de Sistemas · Proyecto final</div>
       <h1>Laboratorio aislado con Cowrie</h1>
-      <p class="muted">Demo de los resultados observados y de los límites reales de esta corrida. Cowrie respondió comandos de forma emulada dentro de una VM Kali aislada.</p>
+      <p class="muted">Recorrido completo del laboratorio y resultados de la corrida aislada del 8 de diciembre. Cowrie respondió comandos de forma emulada dentro de una VM Kali.</p>
       <div class="buttons">
         <a class="button primary" href="../video/Demo_Proyecto_Final.mp4">Reproducir demo</a>
         <a class="button" href="../README.md">Abrir documentación</a>
         <a class="button" href="../docs/INFORME_TECNICO_FINAL.md">Abrir informe y rúbrica</a>
+        <a class="button" href="../docs/EVIDENCIA_CORRIDA_2026-12-08.md">Ver resultados verificados</a>
         <a class="button" href="../docs/Defensa-Cowrie.pptx">Descargar presentación</a>
       </div>
     </div>
-    <div class="eyebrow">Corrida documentada<br>2 de diciembre de 2026</div>
+    <div class="eyebrow">Integración verificada<br>8 de diciembre de 2026</div>
   </header>
 
   <section>
@@ -59,30 +60,33 @@
   </section>
 
   <section>
-    <h2>Resultados de la corrida original</h2>
+    <h2>Resultados de la corrida del 8 de diciembre</h2>
     <div class="grid">
-      <div class="metric"><strong>61</strong>alertas de Suricata con firmas locales<span class="status">observado</span></div>
-      <div class="metric"><strong>2</strong>contraseñas ficticias probadas con Hydra<span class="status">observado</span></div>
-      <div class="metric"><strong>1</strong>archivo SFTP recuperado con SHA-256 coincidente<span class="status">observado</span></div>
+      <div class="metric"><strong>62</strong>alertas Suricata con firmas locales<span class="status">prueba completa</span></div>
+      <div class="metric"><strong>25</strong>eventos filtrados iguales en Cowrie y rsyslog<span class="status">SHA-256 verificado</span></div>
+      <div class="metric"><strong>1</strong>túnel SSH limitado a HTTPS y host key fijada<span class="status">PASS</span></div>
     </div>
     <table>
       <thead><tr><th>Control</th><th>Resultado observado</th></tr></thead>
       <tbody>
-        <tr><td>Cowrie</td><td>Registró una sesión de prueba. Sus comandos y respuestas se emularon; no se ejecutaron en un servidor real.</td></tr>
-        <tr><td>Firewall y segmentación</td><td>nftables redirigió SSH al señuelo, bloqueó DMZ→LAN en TCP 22/443 y permitió el envío al colector TCP 514.</td></tr>
-        <tr><td>OpenVPN y certificados</td><td>El cliente llegó por VPN a HTTPS con CA local y a SFTP. La transferencia conservó el mismo SHA-256.</td></tr>
-        <tr><td>Revisión actual</td><td>El script ahora incluye bloqueo WAN para TCP 22/443, verificación de host key y un túnel SSH limitado a HTTPS. Estas comprobaciones requieren una nueva corrida antes de presentarlas como PASS.</td></tr>
+        <tr><td>Cowrie y rsyslog</td><td>25 eventos filtrados idénticos en ambos archivos. La consola Cowrie emula la sesión y no ejecuta comandos en un servidor real.</td></tr>
+        <tr><td>Firewall y segmentación</td><td>WAN sin VPN y DMZ no alcanzaron LAN por TCP 22/443; Cowrie llegó al colector TCP 514.</td></tr>
+        <tr><td>Suricata</td><td>62 alertas de firmas locales asociadas al origen WAN del laboratorio. No representan 62 ataques únicos ni eficacia general.</td></tr>
+        <tr><td>OpenVPN, SSH y HTTPS</td><td>La host key pasó verificación; el túnel SSH solo reenvió HTTPS y la CA local validó el certificado.</td></tr>
+        <tr><td>SFTP</td><td>Archivo ficticio transferido y recuperado por VPN con SHA-256 idéntico.</td></tr>
+        <tr><td>Alcance</td><td>Una VM Kali con cuatro namespaces. Esta página abre la demo; no inicia una VM remota ni representa pfSense o las cinco VMs sugeridas en la guía.</td></tr>
+        <tr><td>Topología de referencia</td><td><a href="../referencias/Guia_Honeypot_Cowrie.pdf">La guía sugiere</a> Kali WAN, pfSense/OpenVPN/Suricata, Cowrie DMZ, servicios LAN y rsyslog LAN. No hay constancia visible de aprobación del profesor.</td></tr>
       </tbody>
     </table>
   </section>
 
   <section>
-    <h2>Video de respaldo</h2>
+    <h2>Video de respaldo · grabado el 2 de diciembre</h2>
     <video controls preload="metadata" poster="../video/portada.png">
       <source src="../video/Demo_Proyecto_Final.mp4" type="video/mp4">
       Tu navegador no puede reproducir MP4. <a href="../video/Demo_Proyecto_Final.mp4">Abrir el archivo</a>.
     </video>
-    <p class="muted">7 min 38 s · H.264, 1920 × 1080, 30 fps. El video muestra la corrida existente; no es evidencia de las pruebas agregadas el 8 de diciembre.</p>
+    <p class="muted">7 min 38 s · H.264, 1920 × 1080, 30 fps. El video precede a la prueba del túnel SSH; consulta los resultados enlazados arriba para la corrida más reciente.</p>
   </section>
 
   <footer>Laboratorio defensivo local. No conectes la VM a una red bridged. La calificación mostrada en el informe es una estimación contra la rúbrica, no una calificación del profesor.</footer>

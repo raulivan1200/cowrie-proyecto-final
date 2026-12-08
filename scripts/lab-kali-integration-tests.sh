@@ -3,7 +3,7 @@ set -euo pipefail
 
 if [[ ${EUID} -ne 0 ]]; then echo 'Ejecuta como root dentro de Kali.' >&2; exit 2; fi
 if ip -4 route show default | grep -q .; then echo 'Se cancela: la interfaz principal de Kali tiene una ruta externa.' >&2; exit 3; fi
-LAB=/home/kali/cowrie-lab-demo
+LAB="${COWRIE_LAB_DIR:-/home/kali/cowrie-lab-demo}"
 EVIDENCE="$LAB/evidence"
 PRIVATE="$LAB/private"
 FAKEPASS="$PRIVATE/fake-password.txt"
@@ -118,16 +118,33 @@ stop_ssh_tunnel() {
   if [[ -S "$SSH_TUNNEL_CONTROL" ]]; then
     ip netns exec cowrie-wan ssh -p 22 -S "$SSH_TUNNEL_CONTROL" -O exit \
       -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$EVIDENCE/sftp-known-hosts" \
+      -o GlobalKnownHostsFile=/dev/null \
       -i "$PRIVATE/sftp-client-ed25519" kali@10.10.30.30 >/dev/null 2>&1 || true
   fi
 }
 trap stop_ssh_tunnel EXIT
+set +e
 ip netns exec cowrie-wan ssh -p 22 -f -M -N -S "$SSH_TUNNEL_CONTROL" \
   -o ControlPersist=2m -o BatchMode=yes -o ExitOnForwardFailure=yes \
   -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$EVIDENCE/sftp-known-hosts" \
+  -o GlobalKnownHostsFile=/dev/null \
   -i "$PRIVATE/sftp-client-ed25519" \
   -L 127.0.0.1:8443:10.10.30.30:443 kali@10.10.30.30 \
   > "$PRIVATE/ssh-tunnel.log" 2>&1
+ssh_tunnel_status=$?
+set -e
+if [[ "$ssh_tunnel_status" -ne 0 ]]; then
+  {
+    echo "FAIL: SSH tunnel startup returned $ssh_tunnel_status."
+    grep -E 'Host key verification failed|Permission denied|Connection refused|open failed|administratively prohibited|Could not' \
+      "$PRIVATE/ssh-tunnel.log" | tail -n 5 || true
+    echo 'Expected SFTP host key fingerprint:'
+    ssh-keygen -lf "$PRIVATE/sftp-host-ed25519.pub" 2>/dev/null || true
+    echo 'Host keys presented by the internal SFTP service:'
+    ip netns exec cowrie-wan ssh-keyscan -T 3 -p 22 10.10.30.30 2>/dev/null | ssh-keygen -lf - 2>/dev/null || true
+  } > "$EVIDENCE/ssh-tunnel-result.txt"
+  exit 18
+fi
 tunnel_ready=0
 for _ in $(seq 1 10); do
   if ip netns exec cowrie-wan ss -lnt | grep -q '127.0.0.1:8443'; then tunnel_ready=1; break; fi
@@ -148,12 +165,13 @@ printf 'PASS: SSH por OpenVPN, host key verificada, reenvío limitado a HTTPS y 
 stop_ssh_tunnel
 trap - EXIT
 
-printf 'put /tmp/cowrie-payload.txt /home/kali/cowrie-lab-demo/sftp/uploaded.txt\nget /home/kali/cowrie-lab-demo/sftp/uploaded.txt /tmp/cowrie-payload-returned.txt\n' \
+printf 'put /tmp/cowrie-payload.txt %s/sftp/uploaded.txt\nget %s/sftp/uploaded.txt /tmp/cowrie-payload-returned.txt\n' "$LAB" "$LAB" \
   > "$EVIDENCE/sftp-batch.txt"
 cp "$LAB/sftp/payload.txt" /tmp/cowrie-payload.txt
 ip netns exec cowrie-wan sftp -b "$EVIDENCE/sftp-batch.txt" \
   -i "$PRIVATE/sftp-client-ed25519" -P 22 -o BatchMode=yes \
   -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$EVIDENCE/sftp-known-hosts" \
+  -o GlobalKnownHostsFile=/dev/null \
   -o LogLevel=ERROR kali@10.10.30.30 > "$EVIDENCE/sftp-transfer.txt" 2>&1
 sha256sum /tmp/cowrie-payload.txt /tmp/cowrie-payload-returned.txt > "$EVIDENCE/sftp-sha256.txt"
 if ! cmp -s /tmp/cowrie-payload.txt /tmp/cowrie-payload-returned.txt; then

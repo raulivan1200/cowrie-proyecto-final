@@ -2,14 +2,14 @@
 
 Proyecto defensivo para observar intentos SSH con Cowrie y comprobar filtrado, VPN, certificados y registro dentro de una red de pruebas sin salida externa.
 
-## Abrir la demo
+## Abrir la demo con un clic
 
-- **Desde cualquier equipo:** [abrir la demo web](https://raulivan1200.github.io/cowrie-proyecto-final/).
+- **Desde cualquier navegador:** [abrir la demo web](https://raulivan1200.github.io/cowrie-proyecto-final/). Incluye topología, resultados, informe, presentación y video.
 - **Windows:** doble clic en [`ABRIR-DEMO.bat`](ABRIR-DEMO.bat).
 - **Linux o macOS:** ejecuta `bash abrir-demo.sh`.
 - También puedes abrir [`demo/index.html`](demo/index.html) en un navegador.
 
-La demo local incluye la topología real de la corrida y reproduce el video de respaldo. No inicia una VM desde cero.
+La página abre el recorrido completo del proyecto. **No arranca una máquina virtual remota**: para ejecutar la red en vivo necesitas una VM Kali preparada con VMware y correr el comando de abajo.
 
 ## Iniciar el laboratorio en Kali
 
@@ -21,7 +21,7 @@ sudo bash scripts/lab-kali-run-all.sh
 
 El comando crea los namespaces privados, levanta Cowrie, nftables, Suricata, rsyslog, OpenVPN, HTTPS y SFTP, y ejecuta la matriz de pruebas. Se detiene si Kali tiene ruta IPv4 por defecto o si ya existen los namespaces del laboratorio. No borra ni reemplaza una corrida existente.
 
-La demo de un clic abre el portal con navegador en cualquier equipo que ya haya descargado el repositorio. La corrida activa requiere Kali, virtualización, Cowrie y las herramientas instaladas; no se debe presentar como un instalador de VMs independientes.
+La corrida validada el 8 de diciembre usa una sola VM con cuatro namespaces; los eventos y las pruebas pasan por una red interna sin salida externa. No la presentes como un instalador de VMs independientes, ni como una instalación de pfSense.
 
 ## Preparar Kali por primera vez
 
@@ -61,33 +61,35 @@ flowchart LR
   end
 ```
 
-El colector `10.10.30.20` y los servicios `10.10.30.30` son direcciones alias de una misma interfaz en `cowrie-lan`. La guía del proyecto propone pfSense y varias VMs; **esta corrida no instaló pfSense ni usó varias VMs**. No hay constancia verificada de qué diseño aprobó el profesor.
+El colector `10.10.30.20` y los servicios `10.10.30.30` son direcciones alias de una misma interfaz en `cowrie-lan`. La guía de referencia propone **cinco VMs**: Kali en WAN, pfSense/OPNsense con Suricata y VPN, Ubuntu con Cowrie en DMZ, Ubuntu de servicios LAN y Ubuntu de logs LAN. **Esta corrida no implementa esa topología:** usa una VM con namespaces y nftables. El recurso del curso requiere iniciar sesión y no encontramos un visto bueno escrito del profesor.
 
-## Evidencia disponible
+## Resultados verificados · 8 de diciembre de 2026
 
-| Control | Resultado observado en la corrida original |
+| Control | Resultado |
 |---|---|
-| Cowrie | Registro de sesión SSH y comandos con respuestas emuladas |
-| Nmap y Hydra | Puerto de Cowrie accesible; dos contraseñas ficticias, una combinación válida |
-| nftables | DNAT al señuelo; DMZ→LAN TCP 22/443 bloqueado y envío de logs TCP 514 permitido |
-| Suricata | 61 alertas con firmas locales del laboratorio |
-| rsyslog | Eventos Cowrie recibidos por TCP 514 |
-| OpenVPN y HTTPS | Acceso a servicio interno por VPN y certificado validado con CA local |
-| SFTP | Archivo de prueba recuperado con SHA-256 idéntico |
+| Nmap y Cowrie | TCP 22 llegó al señuelo por DNAT; Cowrie emuló la sesión |
+| Hydra | Dos credenciales ficticias; una combinación válida |
+| nftables | WAN sin VPN y DMZ no alcanzaron LAN en TCP 22/443; TCP 514 llegó al colector |
+| Cowrie y rsyslog | 25 eventos filtrados idénticos en el origen y el colector |
+| Suricata | 62 alertas de firmas locales, todas del mismo origen WAN |
+| OpenVPN y túnel SSH | Ruta `tun0`; host key verificada; reenvío SSH limitado a HTTPS |
+| HTTPS y SFTP | CA local validada; archivo enviado y recuperado con SHA-256 idéntico |
 
-Las 61 alertas describen esa corrida y esas reglas locales. No representan 61 ataques ni miden la eficacia general de Suricata.
+Los conteos describen esta corrida y las reglas locales. No representan ataques únicos ni miden la eficacia general de Suricata. La topología continúa siendo una VM con namespaces, sin pfSense ni VMs independientes. Consulta la [evidencia filtrada](docs/EVIDENCIA_CORRIDA_2026-12-08.md) y el [informe técnico](docs/INFORME_TECNICO_FINAL.md).
 
-El script actualizado verifica además TCP 22/443 directamente desde WAN, verifica la host key SFTP y agrega un túnel SSH por clave limitado a HTTPS. **Estos cambios esperan una nueva corrida.** Los resultados anteriores no prueban esas comprobaciones nuevas.
+El script verifica TCP 22/443 desde WAN, fija la host key SSH, limita el túnel a HTTPS y valida la CA local. La corrida aislada QA del 8 de diciembre pasó esas pruebas; el video del 2 de diciembre sigue siendo un respaldo anterior y no muestra el túnel nuevo.
 
 ## Material de entrega
 
 - [Informe técnico y estimación contra rúbrica](docs/INFORME_TECNICO_FINAL.md).
+- [Resultados filtrados de la corrida verificada](docs/EVIDENCIA_CORRIDA_2026-12-08.md).
 - [Presentación editable para la defensa](docs/Defensa-Cowrie.pptx).
 - [Guion de defensa y preguntas](docs/GUION_DEFENSA.md).
 - [Portal de demo](demo/index.html).
-- [Video de respaldo](video/Demo_Proyecto_Final.mp4) · 7 min 38 s · H.264, 1920 × 1080, 30 fps.
+- [Video de respaldo](video/Demo_Proyecto_Final.mp4) · grabado el 2 de diciembre; no muestra el túnel SSH validado después.
 - [Guion del video](GUION_DEMO.txt).
 - [Guía de referencia Cowrie](referencias/Guia_Honeypot_Cowrie.pdf).
+- [Plan público de ICI de la UAA](https://www.uaa.mx/portal/wp-content/uploads/2024/02/LIBRO-DE-PROFESIONES-2024-1.pdf#page=65): ubica Seguridad e Integridad de Sistemas en noveno semestre; no especifica la topología del proyecto.
 
 ## Seguridad y alcance
 

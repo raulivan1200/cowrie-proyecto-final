@@ -2,7 +2,8 @@
 set -Eeuo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-LAB=/home/kali/cowrie-lab-demo
+LAB="${COWRIE_LAB_DIR:-/home/kali/cowrie-lab-demo}"
+export COWRIE_LAB_DIR="$LAB"
 COWRIE=/home/kali/cowrie
 
 if [[ "$EUID" -ne 0 ]]; then
