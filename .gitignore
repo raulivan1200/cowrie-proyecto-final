@@ -1,4 +1,5 @@
 # VMs, discos virtuales y exportaciones
+.presentacion-build/
 *.vdi
 *.vmdk
 *.vhd

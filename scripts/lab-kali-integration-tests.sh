@@ -66,13 +66,13 @@ out.write_bytes(b''.join(chunks))
 PY
 
 # Rechazos que deben ocurrir antes de conectar OpenVPN.
-if ip netns exec cowrie-wan timeout 4 curl --noproxy '*' --connect-timeout 2 --max-time 3 -sS \
-  -o /dev/null https://10.10.30.30/ > "$PRIVATE/direct-wan-https.txt" 2>&1; then
-  echo 'FAIL: WAN llegó a HTTPS sin OpenVPN.' > "$EVIDENCE/wan-to-lan-block.txt"
-  exit 10
-else
-  printf 'PASS: WAN no llegó a HTTPS/SFTP antes de OpenVPN.\n' > "$EVIDENCE/wan-to-lan-block.txt"
-fi
+for port in 22 443; do
+  if ip netns exec cowrie-wan nc -z -w 2 10.10.30.30 "$port" > "$PRIVATE/direct-wan-$port.txt" 2>&1; then
+    echo "FAIL: WAN llegó a TCP $port sin OpenVPN." > "$EVIDENCE/wan-to-lan-block.txt"
+    exit 10
+  fi
+done
+printf 'PASS: WAN no llegó a TCP 22 (SFTP) ni TCP 443 (HTTPS) antes de OpenVPN.\n' > "$EVIDENCE/wan-to-lan-block.txt"
 if ip netns exec cowrie-dmz nc -z -w 2 10.10.30.30 443 > "$PRIVATE/dmz-https.txt" 2>&1; then
   echo 'FAIL: DMZ alcanzó HTTPS en LAN.' > "$EVIDENCE/dmz-to-lan-block.txt"
   exit 11
@@ -112,12 +112,48 @@ ip netns exec cowrie-wan curl --noproxy '*' --cacert "$LAB/public/ca.crt" \
   --resolve lab.local:443:10.10.30.30 --fail --silent --show-error \
   https://lab.local/ > "$EVIDENCE/https-response.txt"
 
+# Túnel SSH autenticado por clave y con host key verificada; solo reenvía HTTPS.
+SSH_TUNNEL_CONTROL="$PRIVATE/ssh-tunnel-control"
+stop_ssh_tunnel() {
+  if [[ -S "$SSH_TUNNEL_CONTROL" ]]; then
+    ip netns exec cowrie-wan ssh -p 22 -S "$SSH_TUNNEL_CONTROL" -O exit \
+      -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$EVIDENCE/sftp-known-hosts" \
+      -i "$PRIVATE/sftp-client-ed25519" kali@10.10.30.30 >/dev/null 2>&1 || true
+  fi
+}
+trap stop_ssh_tunnel EXIT
+ip netns exec cowrie-wan ssh -p 22 -f -M -N -S "$SSH_TUNNEL_CONTROL" \
+  -o ControlPersist=2m -o BatchMode=yes -o ExitOnForwardFailure=yes \
+  -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$EVIDENCE/sftp-known-hosts" \
+  -i "$PRIVATE/sftp-client-ed25519" \
+  -L 127.0.0.1:8443:10.10.30.30:443 kali@10.10.30.30 \
+  > "$PRIVATE/ssh-tunnel.log" 2>&1
+tunnel_ready=0
+for _ in $(seq 1 10); do
+  if ip netns exec cowrie-wan ss -lnt | grep -q '127.0.0.1:8443'; then tunnel_ready=1; break; fi
+  sleep 1
+done
+if [[ "$tunnel_ready" -ne 1 ]]; then
+  echo 'FAIL: SSH no abrió el reenvío local 127.0.0.1:8443.' > "$EVIDENCE/ssh-tunnel-result.txt"
+  exit 18
+fi
+if ! ip netns exec cowrie-wan curl --noproxy '*' --cacert "$LAB/public/ca.crt" \
+  --connect-to 'lab.local:443:127.0.0.1:8443' --fail --silent --show-error \
+  https://lab.local/ > "$EVIDENCE/ssh-tunnel-response.txt"; then
+  echo 'FAIL: HTTPS no respondió a través del túnel SSH autenticado.' > "$EVIDENCE/ssh-tunnel-result.txt"
+  exit 19
+fi
+printf 'PASS: SSH por OpenVPN, host key verificada, reenvío limitado a HTTPS y CA validada.\n' \
+  > "$EVIDENCE/ssh-tunnel-result.txt"
+stop_ssh_tunnel
+trap - EXIT
+
 printf 'put /tmp/cowrie-payload.txt /home/kali/cowrie-lab-demo/sftp/uploaded.txt\nget /home/kali/cowrie-lab-demo/sftp/uploaded.txt /tmp/cowrie-payload-returned.txt\n' \
   > "$EVIDENCE/sftp-batch.txt"
 cp "$LAB/sftp/payload.txt" /tmp/cowrie-payload.txt
 ip netns exec cowrie-wan sftp -b "$EVIDENCE/sftp-batch.txt" \
   -i "$PRIVATE/sftp-client-ed25519" -P 22 -o BatchMode=yes \
-  -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+  -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$EVIDENCE/sftp-known-hosts" \
   -o LogLevel=ERROR kali@10.10.30.30 > "$EVIDENCE/sftp-transfer.txt" 2>&1
 sha256sum /tmp/cowrie-payload.txt /tmp/cowrie-payload-returned.txt > "$EVIDENCE/sftp-sha256.txt"
 if ! cmp -s /tmp/cowrie-payload.txt /tmp/cowrie-payload-returned.txt; then
@@ -182,7 +218,7 @@ if [[ ! -s "$EVIDENCE/suricata-alerts-filtered.jsonl" ]]; then
 fi
 {
   date -u '+UTC %Y-%m-%dT%H:%M:%SZ'
-  echo 'Nmap, Hydra, SSH interactivo, ACL, rsyslog, OpenVPN, HTTPS y SFTP ejecutados desde cowrie-wan.'
+  echo 'Nmap, Hydra, SSH interactivo, ACL, rsyslog, OpenVPN, túnel SSH, HTTPS y SFTP ejecutados desde cowrie-wan.'
   echo 'Sin interfaces externas ni ruta por defecto en la VM Kali.'
 } > "$EVIDENCE/integration-run.txt"
 chown -R kali:kali "$EVIDENCE"

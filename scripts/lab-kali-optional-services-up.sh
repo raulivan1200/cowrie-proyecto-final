@@ -56,10 +56,15 @@ EXT
   openvpn --genkey secret "$PRIV/ta.key"
   ssh-keygen -q -t ed25519 -N '' -f "$PRIV/sftp-host-ed25519"
   ssh-keygen -q -t ed25519 -N '' -f "$PRIV/sftp-client-ed25519"
-  cp "$PRIV/sftp-client-ed25519.pub" "$LAB/sftp/authorized_keys"
-  chmod 600 "$PRIV"/*.key "$PRIV"/ta.key "$PRIV"/sftp-host-ed25519 "$PRIV"/sftp-client-ed25519
-  chmod 644 "$LAB/sftp/authorized_keys" "$PUB"/*.crt
 fi
+
+[[ -s "$PRIV/sftp-host-ed25519" ]] || ssh-keygen -q -t ed25519 -N '' -f "$PRIV/sftp-host-ed25519"
+[[ -s "$PRIV/sftp-client-ed25519" ]] || ssh-keygen -q -t ed25519 -N '' -f "$PRIV/sftp-client-ed25519"
+printf '[10.10.30.30]:22 %s\n' "$(cat "$PRIV/sftp-host-ed25519.pub")" > "$LAB/evidence/sftp-known-hosts"
+cp "$PRIV/sftp-client-ed25519.pub" "$LAB/sftp/authorized_keys"
+chmod 600 "$PRIV"/*.key "$PRIV"/ta.key "$PRIV"/sftp-host-ed25519 "$PRIV"/sftp-client-ed25519
+chmod 600 "$LAB/sftp/authorized_keys"
+chmod 644 "$PUB"/*.crt
 
 cat > "$LAB/evidence/openvpn-server.conf" <<CONF
 local 192.168.10.2
@@ -106,11 +111,14 @@ PubkeyAuthentication yes
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin no
+AuthenticationMethods publickey
+AllowTcpForwarding local
+PermitOpen 10.10.30.30:443
 AllowUsers kali
 AuthorizedKeysFile $LAB/sftp/authorized_keys
 Subsystem sftp internal-sftp
 UsePAM no
-StrictModes no
+StrictModes yes
 LogLevel VERBOSE
 CONF
 
