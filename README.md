@@ -5,7 +5,7 @@ Proyecto defensivo para observar intentos SSH con Cowrie y comprobar filtrado, V
 ## Abrir la demo con un clic
 
 - **Desde cualquier navegador:** [abrir la demo web](https://raulivan1200.github.io/cowrie-proyecto-final/). Incluye topología, resultados, informe, presentación y video.
-- **Descargar todo el material:** [paquete de entrega ZIP · 14 MB](https://raulivan1200.github.io/cowrie-proyecto-final/demo/downloads/Paquete_Cowrie_Entrega_2026-12-08-v6.zip). Incluye scripts, evidencia filtrada, guía, informe, presentación y video; no incluye discos de máquinas virtuales.
+- **Descargar todo el material:** [paquete de entrega ZIP · 14 MB](https://raulivan1200.github.io/cowrie-proyecto-final/demo/downloads/Paquete_Cowrie_Entrega_2026-12-08-v7.zip). Incluye scripts, evidencia filtrada, propuesta de topología, informe, presentación y video; no incluye discos de máquinas virtuales.
 - **Windows:** doble clic en [`ABRIR-DEMO.bat`](ABRIR-DEMO.bat).
 - **Linux o macOS:** ejecuta `bash abrir-demo.sh`.
 - También puedes abrir [`demo/index.html`](demo/index.html) en un navegador.
@@ -65,9 +65,9 @@ flowchart LR
 
 El colector `10.10.30.20` y los servicios `10.10.30.30` son direcciones alias de una misma interfaz en `cowrie-lan`.
 
-## Topología sugerida por la guía del proyecto
+## Topología objetivo para el despliegue
 
-El plan público de ICI ubica Seguridad e Integridad de Sistemas en noveno semestre, pero no publica los resultados de aprendizaje de la asignatura. La guía específica del proyecto recomienda cinco máquinas:
+El plan público de ICI ubica Seguridad e Integridad de Sistemas en noveno semestre, pero no publica los resultados de aprendizaje de la asignatura. La propuesta técnica separa el laboratorio en cinco máquinas:
 
 | Máquina | Segmento | Función |
 |---|---|---|
@@ -77,7 +77,7 @@ El plan público de ICI ubica Seguridad e Integridad de Sistemas en noveno semes
 | Ubuntu Servicios | LAN | HTTPS, SFTP y CA propia |
 | Ubuntu Logs | LAN | Recepción centralizada con rsyslog |
 
-Esta topología de cinco VMs es la referencia de la guía, no una aprobación docente confirmada. La corrida verificada sigue siendo una VM Kali con namespaces; no implementa pfSense ni hosts independientes. La [revisión frente a la guía](docs/INFORME_TECNICO_FINAL.md#revisión-de-la-lista-de-la-guía) explica el alcance y las siete verificaciones.
+Esta topología de cinco VMs es una propuesta del equipo; no se encontró confirmación escrita de aprobación docente. La corrida verificada sigue siendo una VM Kali con namespaces; no implementa pfSense ni hosts independientes. El [informe técnico](docs/INFORME_TECNICO_FINAL.md) explica el alcance y las siete verificaciones.
 
 ## Resultados verificados · 8 de diciembre de 2026
 
@@ -107,7 +107,7 @@ La matriz verifica TCP 22/443 desde WAN, SSH admin TCP 2200 solo desde LAN, fija
 - [Portal de demo](demo/index.html).
 - [Video de respaldo](video/Demo_Proyecto_Final.mp4) · grabado el 2 de diciembre; no muestra el túnel SSH validado después.
 - [Guion del video](GUION_DEMO.txt).
-- [Guía de referencia Cowrie](referencias/Guia_Honeypot_Cowrie.pdf).
+- [Material de referencia Cowrie](referencias/Guia_Honeypot_Cowrie.pdf).
 - [Plan público de ICI de la UAA](https://www.uaa.mx/portal/wp-content/uploads/2024/02/LIBRO-DE-PROFESIONES-2024-1.pdf#page=65): ubica Seguridad e Integridad de Sistemas en noveno semestre; no publica los resultados de aprendizaje de la asignatura.
 
 ## Seguridad y alcance
@@ -120,6 +120,6 @@ Ejecuta Nmap y Hydra únicamente contra los destinos privados del laboratorio. N
 - [Instalación de Cowrie](https://docs.cowrie.org/en/stable/INSTALL.html) y [configuración](https://docs.cowrie.org/en/stable/CONFIG.html).
 - [Manual de OpenVPN 2.6](https://openvpn.net/community-docs/community-articles/openvpn-2-6-manual.html).
 - [Wiki de nftables](https://wiki.nftables.org/wiki-nftables/index.php/Main_Page).
-- [Guía de Suricata](https://docs.suricata.io/en/latest/).
+- [Documentación de Suricata](https://docs.suricata.io/en/latest/).
 - [Documentación de rsyslog](https://www.rsyslog.com/doc/).
 - [Manual de sshd_config](https://man.openbsd.org/sshd_config).

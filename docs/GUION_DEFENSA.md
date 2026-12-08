@@ -1,63 +1,69 @@
-# Guion de defensa · Cowrie
+# Defensa Cowrie // Operación QA6
 
-Duración sugerida: 7 a 9 minutos. Este guion corresponde a la evidencia local de una VM Kali aislada.
+Duración sugerida: 7–9 minutos. Recorrido oral alineado con las nueve láminas. Presenta la estética de sala de operaciones con claridad académica y separa el diseño objetivo de la corrida comprobada.
 
-## 1. Problema y objetivo
+## 01 // Señal de entrada
 
-“El proyecto simula intentos de acceso SSH contra Cowrie para observar qué registra un honeypot y cómo se aplican controles de red. Todo el tráfico de prueba queda dentro de una VM sin conexión externa.”
+«Este proyecto sigue un intento de acceso SSH desde la red WAN. La pregunta es qué ocurre con ese tráfico, qué alcanza Cowrie y qué evidencia conservamos. También verificamos el acceso remoto por VPN y los servicios protegidos. Las pruebas se ejecutaron en un laboratorio aislado.»
 
-## 2. Topología
+## 02 // Arquitectura objetivo
 
-“La corrida que sí ejecutamos fue una VM Kali con cuatro namespaces de red: cliente WAN, firewall, DMZ y LAN. Comparten kernel y sistema de archivos, así que no son cuatro máquinas virtuales. La guía de referencia propone cinco VMs: Kali, pfSense con Suricata y OpenVPN, Ubuntu con Cowrie, Ubuntu de servicios y Ubuntu de logs. Esta evidencia usa nftables dentro de una VM; todavía no monta las cinco.”
+«El diseño objetivo usa cinco máquinas para separar funciones: Kali como cliente WAN; pfSense u OPNsense como firewall, VPN e IDS; Ubuntu con Cowrie en DMZ; un servidor de HTTPS y SFTP en LAN; y otro servidor para rsyslog. Esta es la arquitectura propuesta. La corrida QA6 no desplegó esas cinco VMs.»
 
-## 3. Acceso al señuelo
+## 03 // Entorno ejecutado
 
-“Nmap observó TCP 22 en el firewall virtual. nftables hizo DNAT hacia Cowrie en TCP 2222. Hydra probó dos credenciales inventadas y encontró una combinación válida. Después se abrió una sesión y Cowrie respondió con una consola emulada. Los comandos no se ejecutaron en un servidor real.”
+«Lo que sí ejecutamos fue una VM Kali con cuatro namespaces de red: cliente WAN, firewall, DMZ y LAN. Comparten kernel y sistema de archivos, así que son segmentos simulados, no máquinas independientes. Usamos nftables, Suricata y OpenVPN dentro de esta máquina.»
 
-## 4. Detección y registro
+## 04 // Ruta y controles
 
-“En la corrida QA6 del 8 de diciembre, Suricata guardó 61 alertas con firmas locales. No equivalen a 61 ataques ni miden eficacia general. Cowrie y rsyslog conservaron 25 eventos filtrados idénticos por TCP 514.”
+«El tráfico WAN entra por TCP 22 y nftables lo redirige a Cowrie en TCP 2222. El SSH real de administración escucha en TCP 2200 y solo pasó desde LAN, con clave y host key verificadas. Desde WAN quedó bloqueado. El tráfico DMZ hacia LAN por TCP 22 y 443 también se bloqueó; Cowrie pudo enviar eventos al colector por TCP 514.»
 
-## 5. VPN y servicio protegido
+## 05 // Telemetría
 
-“Sin VPN, el cliente no llegó a TCP 22 ni 443 en la LAN. Con OpenVPN obtuvo una ruta por `tun0`. El túnel SSH verificó la host key y permitió solo HTTPS. La CA local validó el certificado. El SFTP recuperó el archivo de prueba con el mismo SHA-256.”
+«Durante QA6, Cowrie registró dos intentos ficticios de Hydra. Suricata produjo 61 alertas de firmas locales. No representan 61 ataques únicos ni una medida general de eficacia. Cowrie y rsyslog conservaron los mismos 25 eventos filtrados; verificamos que coincidieran byte por byte.»
 
-“También probamos el SSH real de administración en TCP 2200, en el honeypot de la DMZ. Un cliente de LAN autenticó por clave y verificó la host key; desde WAN el puerto quedó bloqueado. El TCP 22 externo sigue llegando a Cowrie en TCP 2222.”
+## 06 // Canal cifrado
 
-“La corrida completa terminó con código cero. La evidencia agregada, con registros filtrados, está en `docs/EVIDENCIA_CORRIDA_2026-12-08.md`.”
+«Sin OpenVPN, el cliente no llegó a los servicios LAN. Con el túnel recibió la dirección 10.8.0.2. La CA local validó HTTPS. SFTP con una clave Ed25519 recuperó el archivo de prueba con SHA-256 idéntico. También limitamos el reenvío SSH a HTTPS y verificamos la host key.»
 
-## 6. Límites y conclusión
+## 07 // Alcance real
 
-“La corrida demuestra segmentación y monitoreo en una simulación local. No instalamos pfSense ni VMs independientes. Los namespaces comparten kernel y sistema de archivos. La lista final de siete verificaciones tiene evidencia en esta simulación, pero eso no prueba la arquitectura de cinco máquinas que recomienda la guía.”
+«La evidencia respalda los controles ejecutados dentro de la simulación. No instalamos pfSense ni usamos VMs Ubuntu separadas. El colector y los servicios LAN comparten namespace, y los conteos de Suricata corresponden a esta corrida. El siguiente paso técnico es desplegar las cinco máquinas y repetir allí la matriz.»
 
-“La guía de la materia sugiere cinco máquinas: Kali en WAN, pfSense/OPNsense con OpenVPN y Suricata, Cowrie en DMZ, servicios HTTPS/SFTP en LAN y rsyslog en otra máquina LAN. La corrida que presentamos sigue siendo una VM con namespaces; no encontramos confirmación escrita de que el profesor haya aprobado esta u otra topología.”
+## 08 // Matriz QA6
 
-## Preguntas que puede hacer el profesor
+«La matriz agrupa siete verificaciones del proyecto: topología, acceso admin, segmentación y reglas, Cowrie, VPN, IDS y evidencia de eventos. Algunas quedan verificadas en la simulación y la topología multi-VM sigue parcial. La tabla muestra el límite en cada caso; no convierte la evidencia local en una afirmación de despliegue.»
 
-**¿El laboratorio tiene varias computadoras?**
+## 09 // Cierre
 
-“La corrida tiene cuatro namespaces dentro de una VM Kali; comparten kernel y sistema de archivos. La guía recomienda cinco VMs independientes, pero aún no las implementamos en esta evidencia.”
+«La ruta observada fue: TCP 22 hacia Cowrie, controles entre segmentos, registro y correlación, y luego acceso protegido por VPN a HTTPS y SFTP. QA6 terminó con código cero dentro de una VM aislada. El video del 2 de diciembre respalda una corrida previa; no muestra la nueva prueba de SSH admin.»
 
-**¿Qué topología recomendó la guía del proyecto?**
+## Preguntas probables
 
-“Cinco VMs: Kali en WAN; pfSense u OPNsense con firewall, Suricata y OpenVPN; Cowrie en DMZ; un servidor HTTPS/SFTP en LAN; y rsyslog en otra VM de LAN. No encontramos un mensaje del profesor que confirme que esa fuera la topología aprobada. OpenVPN y las cinco máquinas están en la propuesta de cierre; esta corrida todavía usa namespaces en Kali.”
+**¿El profesor ya validó una topología específica?**
 
-**¿Qué puntos de la lista final faltan?**
+«No localicé una confirmación escrita de aprobación. Nuestro diseño objetivo separa el laboratorio en cinco VMs; la corrida QA6 comprobada usó una sola Kali con namespaces. Presento ambos estados por separado.»
 
-“Los siete puntos de la lista final tienen evidencia dentro de la simulación: incluye SSH admin TCP 2200 desde LAN, TCP 22 externo hacia Cowrie, bloqueo DMZ→LAN y un snapshot de reglas nftables. La brecha grande sigue siendo de arquitectura: la guía recomienda cinco VMs y pfSense/OPNsense; probamos una Kali con namespaces.”
+**¿Se ejecutó con varias máquinas virtuales?**
 
-**¿Qué calificación tiene?**
+«No. La corrida se hizo en una VM Kali con cuatro namespaces que comparten kernel y sistema de archivos. Las cinco máquinas son el objetivo de despliegue.»
 
-“No damos una nota sobre 10 porque no pudimos revisar la rúbrica vigente en Aula Virtual. La lista final de la guía tiene siete puntos con evidencia dentro de la simulación, pero la topología de cinco VMs sugerida no está montada. La calificación final depende del profesor.”
+**¿Por qué se propone OpenVPN y cinco máquinas?**
 
-**¿Las 61 alertas equivalen a 61 ataques detectados?**
+«OpenVPN limita el acceso a servicios internos mediante un túnel autenticado. Separar firewall, honeypot, servicios y registros facilita comprobar las fronteras de red y reduce la mezcla de funciones. Esa arquitectura todavía debe desplegarse y probarse.»
 
-“No. Son 61 alertas de firmas locales en una corrida. Varias pueden corresponder a paquetes de una misma interacción.”
+**¿Las 61 alertas son 61 ataques detectados?**
 
-**¿Los comandos que se ven comprometieron un servidor?**
+«No. Son alertas de firmas locales durante una sola corrida; varios eventos pueden corresponder a la misma interacción. No las usamos como medida general de eficacia.»
 
-“No. Cowrie emuló las respuestas en el honeypot. La prueba usó credenciales inventadas y no tocó servicios externos.”
+**¿Cowrie ejecutó los comandos del atacante?**
 
-**¿Qué cambiaríamos para cumplir mejor la guía?**
+«No. Cowrie emuló la sesión SSH. Usamos credenciales ficticias y la red de prueba no tuvo salida externa.»
 
-“Montar las cinco VMs sugeridas, dejar OpenVPN y Suricata en pfSense u OPNsense y repetir la matriz con pruebas y evidencias por equipo. En la simulación actual el SSH admin TCP 2200 ya funciona desde LAN y WAN no lo alcanza.”
+**¿Qué falta para afirmar que se completó la arquitectura propuesta?**
+
+«Desplegar las cinco VMs —incluidos pfSense u OPNsense— y repetir las pruebas entre equipos independientes. También hay que contrastar la entrega con la rúbrica vigente del curso.»
+
+**¿Qué calificación tendrá?**
+
+«No puedo asegurar una calificación sin la rúbrica vigente ni la evaluación docente. La evidencia QA6 cubre los controles mostrados en la presentación; la arquitectura de cinco VMs sigue pendiente.»
