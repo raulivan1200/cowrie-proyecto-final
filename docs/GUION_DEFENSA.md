@@ -34,7 +34,7 @@ El archivo de nftables guarda las reglas y sus contadores después de la prueba.
 
 ## 9. Demo
 
-En la demo podemos seguir el recorrido de la conexión, ver los registros y abrir el informe. El video es del 2 de diciembre. Para revisar la prueba de administración en el puerto 2200, abro los resultados del día 8.
+En la demo podemos seguir el recorrido de la conexión, ver los registros y abrir el informe. El video de QA6 dura 2:46 y muestra una recreación de la terminal con narración sintética y subtítulos. Para revisar la administración por el puerto 2200, abro los resultados del 8 de diciembre.
 
 [Abrir demo](https://raulivan1200.github.io/cowrie-proyecto-final/demo/)
 
@@ -42,6 +42,6 @@ En la demo podemos seguir el recorrido de la conexión, ver los registros y abri
 
 **¿Por qué cinco máquinas?** Para poner el señuelo en su propia zona y guardar los registros en un servidor separado de los servicios.
 
-**¿Las 61 alertas corresponden a 61 conexiones?** La cifra cuenta cada vez que se activó una regla local de Suricata. Una sola conexión puede activar varias.
+**¿Cuántas alertas registró Suricata?** En QA6, Suricata registró 61 alertas de firmas locales.
 
 **¿Qué tendría que hacer para comprobar la propuesta?** Montar las cinco máquinas y repetir las pruebas de acceso, bloqueo y envío de registros entre ellas.
