@@ -6,14 +6,14 @@
   <meta name="color-scheme" content="dark">
   <title>Laboratorio Cowrie · Demo</title>
   <style>
-    :root{color-scheme:dark;--bg:#16131d;--panel:#231d2b;--line:#524363;--ink:#f0ebde;--muted:#d0c5da;--cyan:#d9ff3f;--blue:#b28aff}
-    *{box-sizing:border-box}body{margin:0;border-top:8px solid var(--blue);background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+    :root{color-scheme:dark;--bg:#141414;--panel:#222;--line:#5f5f5f;--ink:#f8f8f5;--muted:#d2d2d0;--lime:#c6f000}
+    *{box-sizing:border-box}body{margin:0;border-top:8px solid var(--lime);background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
     main{max-width:1180px;margin:auto;padding:32px 22px 64px}header{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;padding:26px 0 30px;border-bottom:1px solid var(--line)}
-    h1{font-size:clamp(2rem,4vw,3.5rem);line-height:1.08;margin:8px 0 12px;max-width:780px}h2{font-size:1.4rem;margin:0 0 12px}h3{font-size:1rem;margin:0 0 6px}.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase}.muted{color:var(--muted)}
-    a{color:var(--cyan)}.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.button{display:inline-block;padding:11px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-weight:700}.button.primary{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
-    section{margin-top:28px;padding:22px;border:1px solid var(--line);background:var(--panel)}.topology{width:100%;height:auto;display:block;margin-top:14px}.topology text{font-family:"Segoe UI",Arial,sans-serif;fill:var(--ink);font-size:18px}.topology .small{font-size:14px;fill:var(--muted)}.topology .node{fill:var(--panel);stroke:var(--blue);stroke-width:2}.topology .accent{stroke:var(--cyan);stroke-width:3;fill:none}.topology .secondary{stroke:var(--blue);stroke-width:2;fill:none;stroke-dasharray:7 6}
-    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metric{padding:16px;border:1px solid var(--line);background:var(--bg)}.metric strong{display:block;font-size:1.7rem;color:var(--cyan)}
-    table{border-collapse:collapse;width:100%;margin-top:12px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--cyan);font-weight:700}video{width:100%;max-height:68vh;border-radius:10px;background:#02080f}footer{margin-top:28px;color:var(--muted);font-size:.92rem}
+    h1{font:clamp(2.3rem,5vw,4rem)/1.05 Impact,"Arial Black",Arial,sans-serif;text-transform:uppercase;margin:8px 0 12px;max-width:780px}h2{font-size:1.4rem;margin:0 0 12px}h3{font-size:1rem;margin:0 0 6px}.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.12em;color:var(--lime);text-transform:uppercase}.muted{color:var(--muted)}
+    a{color:var(--lime)}.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.button{display:inline-block;padding:11px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-weight:700}.button.primary{background:var(--lime);border-color:var(--lime);color:var(--bg)}
+    section{margin-top:28px;padding:22px;border:1px solid var(--line);background:var(--panel)}.topology{width:100%;height:auto;display:block;margin-top:14px}.topology text{font-family:"Segoe UI",Arial,sans-serif;fill:var(--ink);font-size:18px}.topology .small{font-size:14px;fill:var(--muted)}.topology .node{fill:var(--panel);stroke:var(--line);stroke-width:2}.topology .accent{stroke:var(--lime);stroke-width:3;fill:none}.topology .secondary{stroke:var(--ink);stroke-width:2;fill:none;stroke-dasharray:7 6}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metric{padding:16px;border:1px solid var(--line);background:var(--bg)}.metric strong{display:block;font:2.4rem/1.1 Impact,"Arial Black",Arial,sans-serif;color:var(--lime)}
+    table{border-collapse:collapse;width:100%;margin-top:12px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--lime);font-weight:700}video{width:100%;max-height:68vh;background:var(--bg)}
     @media(max-width:760px){header{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.topology text{font-size:24px}.topology .small{font-size:19px}section{padding:16px}}
   </style>
 </head>
@@ -43,7 +43,7 @@
     <svg class="topology" viewBox="0 0 1120 350" role="img" aria-labelledby="diagramTitle diagramDesc">
       <title id="diagramTitle">Topología ejecutada del laboratorio Cowrie</title>
       <desc id="diagramDesc">El firewall recibe la conexión desde WAN, la redirige a Cowrie en la DMZ y controla qué tráfico llega a la LAN.</desc>
-      <rect x="12" y="18" width="1096" height="316" rx="18" fill="#16131d" stroke="#524363" stroke-width="2"/>
+      <rect x="12" y="18" width="1096" height="316" rx="18" fill="#141414" stroke="#5f5f5f" stroke-width="2"/>
       <text x="36" y="52" class="small">VM Kali Linux aislada · kernel y sistema de archivos compartidos</text>
       <rect class="node" x="36" y="116" width="206" height="132" rx="12"/>
       <text x="58" y="154">WAN · cliente</text><text x="58" y="184" class="small">192.168.10.50</text><text x="58" y="214" class="small">Nmap · Hydra · VPN</text>
