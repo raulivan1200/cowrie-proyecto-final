@@ -66,13 +66,18 @@ out.write_bytes(b''.join(chunks))
 PY
 
 # Rechazos que deben ocurrir antes de conectar OpenVPN.
-for port in 22 443; do
-  if ip netns exec cowrie-wan nc -z -w 2 10.10.30.30 "$port" > "$PRIVATE/direct-wan-$port.txt" 2>&1; then
+for port in 22 443 2200; do
+  if [[ "$port" -eq 2200 ]]; then
+    target=10.10.20.10
+  else
+    target=10.10.30.30
+  fi
+  if ip netns exec cowrie-wan nc -z -w 2 "$target" "$port" > "$PRIVATE/direct-wan-$port.txt" 2>&1; then
     echo "FAIL: WAN llegó a TCP $port sin OpenVPN." > "$EVIDENCE/wan-to-lan-block.txt"
     exit 10
   fi
 done
-printf 'PASS: WAN no llegó a TCP 22 (SFTP) ni TCP 443 (HTTPS) antes de OpenVPN.\n' > "$EVIDENCE/wan-to-lan-block.txt"
+printf 'PASS: WAN no llegó a TCP 22 (SFTP) ni TCP 443 (HTTPS) en LAN y tampoco a TCP 2200 (SSH admin) en DMZ.\n' > "$EVIDENCE/wan-to-lan-block.txt"
 if ip netns exec cowrie-dmz nc -z -w 2 10.10.30.30 443 > "$PRIVATE/dmz-https.txt" 2>&1; then
   echo 'FAIL: DMZ alcanzó HTTPS en LAN.' > "$EVIDENCE/dmz-to-lan-block.txt"
   exit 11
@@ -107,6 +112,25 @@ if [[ "$connected" -ne 1 ]]; then
 fi
 ip netns exec cowrie-wan ip -brief addr show tun0 > "$EVIDENCE/openvpn-client-check.txt"
 ip netns exec cowrie-wan ip route get 10.10.30.30 >> "$EVIDENCE/openvpn-client-check.txt"
+
+if ! ip netns exec cowrie-lan ssh -T -p 2200 -i "$PRIVATE/admin-client-ed25519" \
+  -o BatchMode=yes -o StrictHostKeyChecking=yes \
+  -o "UserKnownHostsFile=$EVIDENCE/ssh-admin-known-hosts" \
+  -o GlobalKnownHostsFile=/dev/null -o PasswordAuthentication=no \
+  -o KbdInteractiveAuthentication=no -o ConnectTimeout=5 -o LogLevel=ERROR \
+  kali@10.10.20.10 'echo COWRIE_ADMIN_SSH_OK; id -un' \
+  > "$EVIDENCE/ssh-admin-result.txt" 2> "$PRIVATE/ssh-admin-client.log"; then
+  {
+    echo 'FAIL: SSH real de administración no autenticó por TCP 2200 desde LAN hacia el honeypot DMZ.'
+    tail -n 5 "$PRIVATE/ssh-admin-client.log" 2>/dev/null || true
+  } > "$EVIDENCE/ssh-admin-result.txt"
+  exit 20
+fi
+if ! grep -qx 'COWRIE_ADMIN_SSH_OK' "$EVIDENCE/ssh-admin-result.txt" || ! grep -qx 'kali' "$EVIDENCE/ssh-admin-result.txt"; then
+  echo 'FAIL: SSH TCP 2200 no devolvió el marcador y usuario esperados.' > "$EVIDENCE/ssh-admin-result.txt"
+  exit 20
+fi
+printf 'PASS: SSH real de administración en TCP 2200 desde la LAN hacia el honeypot en DMZ, con clave y host key verificadas.\n' > "$EVIDENCE/ssh-admin-result.txt"
 
 ip netns exec cowrie-wan curl --noproxy '*' --cacert "$LAB/public/ca.crt" \
   --resolve lab.local:443:10.10.30.30 --fail --silent --show-error \
@@ -236,7 +260,7 @@ if [[ ! -s "$EVIDENCE/suricata-alerts-filtered.jsonl" ]]; then
 fi
 {
   date -u '+UTC %Y-%m-%dT%H:%M:%SZ'
-  echo 'Nmap, Hydra, SSH interactivo, ACL, rsyslog, OpenVPN, túnel SSH, HTTPS y SFTP ejecutados desde cowrie-wan.'
+  echo 'Nmap, Hydra, SSH interactivo, ACL, rsyslog, OpenVPN, túnel SSH, HTTPS y SFTP desde cowrie-wan; SSH de administración TCP 2200 desde cowrie-lan.'
   echo 'Sin interfaces externas ni ruta por defecto en la VM Kali.'
 } > "$EVIDENCE/integration-run.txt"
 chown -R kali:kali "$EVIDENCE"

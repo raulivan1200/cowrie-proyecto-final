@@ -1,28 +1,23 @@
 # Evidencia de la corrida integrada · 8 de diciembre de 2026
 
-La prueba terminó con código de salida `0` dentro de una copia QA de Kali preparada para el laboratorio. La NIC externa estaba deshabilitada y Kali no tenía ruta IPv4 por defecto. La topología ejecutada usó cuatro namespaces de red dentro de una sola VM; todos comparten kernel y sistema de archivos.
+La corrida QA6 completa terminó con código `0` a las 09:01:55 UTC. Se ejecutó en una VM Kali QA con la NIC externa deshabilitada y sin ruta IPv4 por defecto. Usa cuatro namespaces para WAN, firewall, DMZ y LAN; comparten kernel y sistema de archivos.
 
-## Resultados
+## Resultados verificados
 
-| Prueba | Resultado observado |
+| Prueba | Resultado |
 |---|---|
-| Nmap desde WAN | TCP 22 respondió en `192.168.10.2`; nftables aplicó DNAT a Cowrie en `10.10.20.10:2222`. |
-| Hydra | Dos credenciales ficticias; una combinación válida. El usuario y la contraseña no aparecen en este informe. |
-| Cowrie y rsyslog | 25 eventos filtrados en cada lado. Los archivos filtrados coincidieron byte por byte; SHA-256 `abcd62b12041fb2f1ca9652aca2021d00251d0f2095f9dc21c2890d85c213176`. |
-| Suricata | 62 alertas con reglas locales; todas asociadas al origen WAN `192.168.10.50`. No son 62 ataques únicos ni una medición de eficacia general. |
-| WAN sin VPN | TCP 22 y 443 hacia los servicios LAN quedaron bloqueados antes de conectar OpenVPN. |
-| DMZ y LAN | La DMZ no alcanzó TCP 22/443 en LAN; sí llegó al colector rsyslog por TCP 514. |
-| OpenVPN | El cliente obtuvo `10.8.0.2`; la ruta a `10.10.30.30` usó `tun0`. |
-| Túnel SSH | PASS con clave de host verificada, autenticación por clave y reenvío limitado a `10.10.30.30:443`. HTTPS respondió por el túnel y validó la CA local. |
-| HTTPS | El certificado local pasó la verificación de CA y el servicio respondió con el mensaje de prueba. |
-| SFTP | El cliente envió y recuperó el archivo ficticio por OpenVPN; ambos SHA-256 coincidieron. |
+| Nmap desde WAN | TCP 22 del firewall virtual se redirigió por nftables a Cowrie en `10.10.20.10:2222`. |
+| Hydra y Cowrie | Se usaron dos credenciales inventadas; Cowrie respondió con terminal emulada. |
+| SSH real de administración | OpenSSH escuchó en `10.10.20.10:2200` dentro del namespace DMZ. El cliente LAN autenticó con clave, verificó la host key y ejecutó `id -un`; WAN no alcanzó TCP 2200. |
+| Cowrie y rsyslog | 25 eventos filtrados por lado; los archivos coincidieron byte por byte. SHA-256: `5fbf5e8de1a439e662c8bc8896c4ede733909355fb40e00de438a8205aaa4ebc`. |
+| Suricata | 61 alertas de firmas locales en esta corrida. No equivalen a 61 ataques únicos ni miden eficacia general. |
+| Aislamiento DMZ→LAN | nftables bloqueó las pruebas TCP 22/443 desde DMZ; la DMZ sí alcanzó rsyslog por TCP 514. |
+| VPN, HTTPS y SFTP | OpenVPN dio ruta por `tun0`; HTTPS validó la CA local; SFTP recuperó el archivo ficticio con SHA-256 coincidente. |
 
-## Qué demuestra
+El volcado completo de las reglas y contadores después de las pruebas está en [`evidencia/nftables-ruleset-after-tests-2026-12-08.txt`](evidencia/nftables-ruleset-after-tests-2026-12-08.txt). También se guardaron los resultados de SSH admin, WAN y DMZ→LAN. El fingerprint público de la host key SSH admin fue `SHA256:NFmXRc1+t8tp2l/yUMdmDHrgjh1w7eL/8ZciHjc/khw`.
 
-La corrida comprueba esta configuración y estos controles dentro de un laboratorio local aislado. La comparación entre Cowrie y rsyslog usa los 25 registros filtrados de la misma corrida; las 62 alertas de Suricata son otra medida y no se relacionan uno a uno con esos eventos.
+## Alcance y límites
 
-La prueba **no** implementa pfSense ni varias VMs independientes. El firewall, Cowrie, colector y servicios se ejecutan en namespaces de una sola VM Kali. La guía del proyecto sugiere cinco VMs (Kali WAN, pfSense/OPNsense, Cowrie DMZ, servicios LAN y rsyslog LAN), pero el proyecto no conserva una confirmación escrita de que el profesor haya aprobado esa topología.
+La lista final de siete verificaciones de la guía tiene evidencia completa dentro de esta simulación. Eso no significa que esté montada la arquitectura recomendada: la guía propone cinco VMs y pfSense/OPNsense, mientras esta corrida usa una VM con namespaces y nftables. El SSH de administración es un proceso OpenSSH real, pero su sistema de archivos comparte la VM Kali; no demuestra aislamiento entre VMs Ubuntu. No se encontró confirmación escrita de aprobación docente ni se pudo revisar la rúbrica vigente en Aula Virtual.
 
-La guía también pide mover el SSH real de administración al puerto TCP 2200, conservar el TCP 22 externo para Cowrie y guardar capturas de las reglas. Esta corrida probó el DNAT WAN TCP 22 hacia Cowrie TCP 2222 y el bloqueo DMZ→LAN con nftables; no probó un SSH real en TCP 2200 ni tiene capturas de pfSense, que no se instaló. El SSH real probado para el túnel y SFTP pertenece al servicio LAN virtual.
-
-No se incluyen llaves, contraseñas, registros crudos ni archivos `private/`. Los resultados provienen de `lab-kali-run-all.sh`; el entorno y los límites se describen en el informe técnico.
+No se incluyen llaves privadas, contraseñas ni registros crudos. Los materiales describen el alcance sin atribuir una calificación oficial.

@@ -1,0 +1,28 @@
+table inet lab_filter {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		iifname "lo" accept
+		ct state established,related accept
+		iifname "fw-wan" udp dport 1194 counter packets 1 bytes 70 accept comment "OpenVPN lab only"
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related counter packets 341 bytes 85386 accept
+		iifname "fw-wan" oifname "fw-dmz" ip daddr 10.10.20.10 tcp dport 2222 counter packets 5 bytes 284 accept comment "WAN SSH after DNAT to Cowrie"
+		iifname "fw-dmz" oifname "fw-lan" ip saddr 10.10.20.10 ip daddr 10.10.30.20 tcp dport 514 counter packets 2 bytes 120 accept comment "Cowrie rsyslog to central collector"
+		iifname "fw-lan" oifname "fw-dmz" ip saddr 10.10.30.20 ip daddr 10.10.20.10 tcp dport 2200 counter packets 1 bytes 60 accept comment "LAN admin SSH to honeypot"
+		iifname "tun0" oifname "fw-lan" ip daddr 10.10.30.30 tcp dport { 22, 443 } counter packets 3 bytes 180 accept comment "VPN access to SFTP and HTTPS only"
+		iifname "fw-dmz" oifname "fw-lan" counter packets 4 bytes 240 drop comment "DMZ_to_LAN_block"
+	}
+
+	chain output {
+		type filter hook output priority filter; policy accept;
+	}
+}
+table ip lab_nat {
+	chain prerouting {
+		type nat hook prerouting priority dstnat; policy accept;
+		iifname "fw-wan" ip daddr 192.168.10.2 tcp dport 22 counter packets 5 bytes 284 dnat to 10.10.20.10:2222 comment "WAN TCP 22 to Cowrie TCP 2222"
+	}
+}

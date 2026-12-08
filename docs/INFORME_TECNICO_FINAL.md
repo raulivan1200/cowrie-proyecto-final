@@ -10,11 +10,11 @@
 
 ## Resumen ejecutivo
 
-El proyecto desarrolló un laboratorio defensivo para observar accesos SSH dirigidos a Cowrie y comprobar controles de red, VPN, registro y monitoreo. La corrida del 8 de diciembre terminó con código `0` dentro de **una VM Kali aislada**, con cuatro espacios de nombres conectados mediante pares `veth`. Se validaron el DNAT a Cowrie, los bloqueos entre WAN/DMZ y LAN, el envío de eventos a rsyslog, alertas de Suricata con firmas locales, OpenVPN, HTTPS, un túnel SSH restringido y SFTP con SHA-256 coincidente.
+El proyecto desarrolló un laboratorio defensivo para observar accesos SSH dirigidos a Cowrie y comprobar controles de red, VPN, registro y monitoreo. La corrida QA6 del 8 de diciembre terminó con código `0` dentro de **una VM Kali aislada**, con cuatro espacios de nombres conectados mediante pares `veth`. Además del DNAT, VPN, HTTPS, SFTP y registro central, se probó SSH real de administración en TCP 2200 desde LAN hacia el honeypot DMZ y el bloqueo de WAN a ese puerto.
 
-Los resultados comprueban esta configuración aislada. **No demuestran una instalación de pfSense ni varias máquinas virtuales independientes.** Los namespaces comparten kernel y sistema de archivos; el colector y los servicios LAN usan alias de IP en el mismo namespace. Suricata registró 62 alertas de reglas locales y Cowrie generó 25 eventos filtrados. Los eventos locales y los recibidos por rsyslog coincidieron byte por byte. Estos conteos describen la corrida, no ataques únicos ni eficacia general del IDS.
+Los resultados comprueban esta configuración aislada. **No demuestran una instalación de pfSense ni varias máquinas virtuales independientes.** Los namespaces comparten kernel y sistema de archivos; el colector y los servicios LAN usan alias de IP en el mismo namespace. Suricata registró 61 alertas de reglas locales y Cowrie generó 25 eventos filtrados. Los eventos locales y los recibidos por rsyslog coincidieron byte por byte. Estos conteos describen esta corrida, no ataques únicos ni eficacia general del IDS.
 
-La corrida nueva también validó el bloqueo WAN→LAN previo a OpenVPN, la host key SFTP, el túnel SSH autenticado por clave y limitado a HTTPS, el certificado de la CA local y la transferencia SFTP. La salida filtrada está en `docs/EVIDENCIA_CORRIDA_2026-12-08.md`; no se incluyen llaves ni registros crudos.
+La corrida QA6 validó también la host key del SSH admin, el bloqueo WAN→TCP 2200, el bloqueo DMZ→LAN, el túnel SSH autenticado por clave y limitado a HTTPS, el certificado de la CA local y la transferencia SFTP. El volcado nftables posterior a las pruebas se guardó como evidencia. Los resultados agregados están en `docs/EVIDENCIA_CORRIDA_2026-12-08.md`; no se incluyen llaves ni registros crudos.
 
 ## Alineación con la carrera y la guía del proyecto
 
@@ -26,15 +26,15 @@ La [guía del proyecto](../referencias/Guia_Honeypot_Cowrie.pdf) sí especifica 
 
 | Verificación | Estado | Evidencia disponible | Brecha |
 |---|---|---|---|
-| SSH real de administración en TCP 2200 y TCP 22 externo dirigido a Cowrie | Parcial | La prueba envía WAN TCP 22 por DNAT a Cowrie TCP 2222. | No existe ni se probó un servicio SSH real de administración en TCP 2200. |
+| SSH real de administración en TCP 2200 y TCP 22 externo dirigido a Cowrie | Cumple en la simulación | WAN TCP 22 se redirigió a Cowrie TCP 2222; un cliente LAN autenticó por clave y host key a OpenSSH en `10.10.20.10:2200`. WAN no alcanzó TCP 2200. | El servidor OpenSSH y Cowrie comparten kernel y sistema de archivos de una VM Kali; no es una VM Ubuntu separada. |
 | Cowrie ejecutado sin privilegios | Cumple | El script inicia Cowrie con `runuser -u kali`. | La corrida usa el usuario `kali` dentro de Kali; no una VM Ubuntu separada. |
-| Bloqueo DMZ→LAN y capturas de reglas | Parcial | La matriz probó el bloqueo TCP 22/443 desde DMZ. | La prueba usa namespaces de una VM; no hay captura de reglas pfSense porque no se instaló pfSense. |
+| Bloqueo DMZ→LAN y capturas de reglas | Cumple en la simulación | Las pruebas bloquearon TCP 22/443 y el volcado posterior de nftables conserva reglas y contadores en `docs/evidencia/nftables-ruleset-after-tests-2026-12-08.txt`. | El firewall es nftables dentro de una VM; no se instaló pfSense ni se probaron VMs independientes. |
 | Envío centralizado de bitácoras | Cumple | 25 eventos filtrados de Cowrie y rsyslog coinciden byte por byte. | Colector y servicios LAN son alias dentro del mismo namespace. |
-| Alertas de Suricata durante la prueba | Cumple | 62 alertas de reglas locales, asociadas al origen WAN del laboratorio. | No son 62 ataques únicos ni una medición general de eficacia. |
+| Alertas de Suricata durante la prueba | Cumple | 61 alertas de reglas locales, asociadas al origen WAN del laboratorio. | No son 61 ataques únicos ni una medición general de eficacia. |
 | Script de prueba y video de respaldo | Cumple | `scripts/lab-kali-run-all.sh` y el video de 7:38 están disponibles. | El video se grabó el 2 de diciembre y no muestra el túnel SSH probado el 8. |
-| Entrega sin llaves privadas | Cumple | El ZIP v5 revisado no contiene llaves privadas ni registros crudos. | Las llaves se generan solo durante la ejecución local del laboratorio. |
+| Entrega sin llaves privadas | Cumple | El ZIP final revisado no contiene llaves privadas ni registros crudos. | Las llaves se generan solo durante la ejecución local del laboratorio. |
 
-Cinco de las siete verificaciones se cumplen por completo y dos quedan parciales. La guía recomienda esta topología de cinco VMs: Kali en WAN; pfSense/OPNsense con NAT, ACL, Suricata y OpenVPN; Ubuntu con Cowrie en DMZ; Ubuntu con HTTPS/SFTP y CA en LAN; y Ubuntu con rsyslog en LAN. La corrida presentada usa una sola VM Kali con cuatro namespaces. No se probó la topología de cinco VMs ni se confirmó que el profesor la haya aprobado.
+Las siete verificaciones de la lista final tienen evidencia dentro de la simulación local; esto no acredita la arquitectura recomendada de cinco VMs. La guía recomienda Kali en WAN; pfSense/OPNsense con NAT, ACL, Suricata y OpenVPN; Ubuntu con Cowrie en DMZ; Ubuntu con HTTPS/SFTP y CA en LAN; y Ubuntu con rsyslog en LAN. La corrida usa una sola VM Kali con cuatro namespaces. No se probó la topología de cinco VMs ni se confirmó que el profesor la haya aprobado.
 
 ### Topología ejecutada
 
@@ -47,6 +47,7 @@ flowchart LR
     L[LAN\nrsyslog · HTTPS · SFTP]
     W -->|SSH TCP 22| F
     F -->|DNAT TCP 2222| D
+    L -->|SSH admin TCP 2200| D
     D -->|eventos TCP 514| L
     W -.->|OpenVPN 10.8.0.0/24| F
     F -->|HTTPS/SFTP permitidos por VPN| L
@@ -89,7 +90,7 @@ En la corrida del 8 de diciembre, `sshd` permitió el reenvío local solo con cl
 | Nmap desde WAN | TCP 22 respondió en `192.168.10.2`; DNAT a Cowrie `10.10.20.10:2222` | Un host y un puerto del lab |
 | Hydra | Dos credenciales ficticias; una combinación válida | No se usaron cuentas reales |
 | Sesión Cowrie | Registró la sesión emulada y sus comandos | La consola no ejecutó comandos en el host |
-| Suricata | 62 alertas de firmas locales | No equivale a 62 ataques únicos ni a cobertura general |
+| Suricata | 61 alertas de firmas locales | No equivale a 61 ataques únicos ni a cobertura general |
 | Cowrie y rsyslog | 25 eventos filtrados coinciden byte por byte | Mismos registros de esta corrida; SHA-256 en el informe de evidencia |
 | ACL WAN/DMZ→LAN | TCP 22/443 bloqueados antes de VPN y desde DMZ; TCP 514 permitido | Reglas nftables dentro de la VM |
 | OpenVPN | Cliente obtuvo `tun0` y ruta hacia LAN | Cliente y firewall son namespaces de la misma VM |
@@ -109,27 +110,26 @@ La corrida pasa también la matriz añadida el 8 de diciembre: el cliente WAN no
 
 ## Debilidades y acciones
 
-- **No hay evidencia de aprobación docente de la topología.** Adjuntar la propuesta original o conseguir confirmación escrita antes de atribuirle aprobación.
+- **La topología de referencia requiere confirmación docente.** La guía sugiere cinco VMs y pfSense/OPNsense, pero no hay respuesta del profesor que confirme que ese fue el diseño aprobado.
 - **Una sola VM y un kernel compartido.** Si la rúbrica espera varios equipos independientes, ejecutar una versión con VMs separadas y conservar evidencia de cada segmento.
 - **Sin pfSense.** La implementación observada usa nftables. No decir que pfSense quedó configurado.
 - **LAN colapsada.** Colector y servicios comparten namespace. Separarlos en hosts distintos para fortalecer la prueba de flujo y retorno.
-- **Topología aprobada sin confirmar.** La guía describe cinco VMs y pfSense, pero no hay respuesta del profesor que confirme que ese fue el diseño aprobado.
 - **Sin correlación completa de firewall e IDS.** Cowrie y rsyslog coinciden byte por byte, y Suricata observó el mismo origen WAN; falta asociar contadores de nftables y alertas por flujo/tiempo.
 - **El demo web no inicia la VM.** Abre en un clic desde GitHub Pages y muestra diagramas, resultados y video. El laboratorio vivo requiere un equipo con VMware y Kali preparada.
 - **Reglas IDS de laboratorio.** Describirlas como firmas locales simples y evitar conclusiones sobre tasa de detección o eficacia general.
 
 ## Evaluación y pasos para cerrar brechas
 
-No asigno una nota numérica: el desglose de 25 puntos que aparecía en borradores anteriores no se pudo contrastar con la rúbrica vigente de Aula Virtual. La revisión defendible con los documentos disponibles es la lista del material del proyecto: cinco verificaciones completas y dos parciales. El resultado no permite asegurar una calificación de 10.
+No asigno una nota numérica: el desglose de 25 puntos que aparecía en borradores anteriores no se pudo contrastar con la rúbrica vigente de Aula Virtual. La lista final de la guía ya tiene evidencia en sus siete puntos dentro de la simulación, pero la arquitectura de cinco VMs sugerida aún no está montada. El resultado no permite asegurar una calificación de 10.
 
-La brecha de mayor impacto es la topología: la guía recomienda cinco VMs con OpenVPN y Suricata en pfSense/OPNsense, mientras la corrida probada usa una VM con namespaces. También falta el SSH real de administración en TCP 2200 y una captura del filtrado en pfSense. Para cerrar esos puntos hacen falta las cuatro máquinas adicionales, configurar redes independientes, repetir la matriz y guardar capturas y un video de esa corrida. La demo pública abre el recorrido en cualquier navegador, pero no inicia VMs remotas.
+La brecha de mayor impacto sigue siendo la topología: la guía recomienda cinco VMs con OpenVPN y Suricata en pfSense/OPNsense, mientras la corrida probada usa una VM con namespaces y un firewall nftables. El SSH admin en TCP 2200 y la captura de reglas nftables ya se verificaron en ese entorno. Para demostrar aislamiento entre hosts faltan las cuatro VMs adicionales, configurar redes independientes y repetir la matriz; la demo web no inicia VMs remotas.
 
 ## Bitácora
 
 - **1 dic. 2026:** scripts de segmentación, Cowrie, Suricata, rsyslog y pruebas integradas preparados.
 - **2 dic. 2026:** video de respaldo de la VM Kali aislada.
 - **7 dic. 2026:** se prepararon el video de 7:38 y un deck de apoyo a partir de esa evidencia.
-- **8 dic. 2026:** la corrida QA aislada pasó las pruebas WAN, VPN, túnel SSH, HTTPS, SFTP, Cowrie, Suricata y rsyslog; se actualizaron la presentación y el informe con conteos filtrados.
+- **8 dic. 2026:** la corrida QA6 pasó las pruebas WAN, SSH admin TCP 2200, VPN, túnel SSH, HTTPS, SFTP, Cowrie, Suricata y rsyslog; guardó el volcado nftables y confirmó la restauración de los archivos de configuración de Cowrie.
 
 ## Guion de demostración
 
@@ -143,7 +143,7 @@ La brecha de mayor impacto es la topología: la guía recomienda cinco VMs con O
 
 ## Conclusión
 
-La corrida demuestra controles defensivos dentro de una simulación aislada de una VM. Cinco de las siete verificaciones de la guía cuentan con evidencia completa y dos son parciales. No se asigna una calificación porque no se pudo comprobar la rúbrica vigente ni la aprobación de la topología por parte del profesor. El proyecto no demuestra pfSense ni VMs independientes.
+La corrida demuestra controles defensivos dentro de una simulación aislada de una VM. Los siete puntos de la lista final de la guía cuentan con evidencia dentro de esa simulación, incluido el SSH real de administración en TCP 2200 y el snapshot de reglas nftables. Esto no demuestra la arquitectura de cinco VMs ni una instalación de pfSense. No se asigna una calificación numérica porque la rúbrica vigente de Aula Virtual y la aprobación docente de la topología no se pudieron verificar.
 
 ## Bibliografía
 
@@ -161,7 +161,7 @@ La corrida demuestra controles defensivos dentro de una simulación aislada de u
 
 - `README.md`: instrucciones y topología reproducible.
 - `scripts/lab-kali-run-all.sh`: arranque ordenado de la corrida en Kali.
-- `scripts/lab-kali-integration-tests.sh`: pruebas de integración, incluida la prueba de túnel SSH añadida el 8 de diciembre.
+- `scripts/lab-kali-integration-tests.sh`: pruebas de integración, incluidos SSH admin TCP 2200 y su bloqueo desde WAN.
 - `docs/EVIDENCIA_CORRIDA_2026-12-08.md`: resultados agregados y filtrados de la corrida completa.
 - `demo/index.html`: portal local de demo que abre con `ABRIR-DEMO.bat` o `abrir-demo.sh`.
 - `video/Demo_Proyecto_Final.mp4`: video de respaldo de la corrida documentada.

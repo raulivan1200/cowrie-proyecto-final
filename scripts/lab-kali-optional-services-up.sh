@@ -60,9 +60,14 @@ fi
 
 [[ -s "$PRIV/sftp-host-ed25519" ]] || ssh-keygen -q -t ed25519 -N '' -f "$PRIV/sftp-host-ed25519"
 [[ -s "$PRIV/sftp-client-ed25519" ]] || ssh-keygen -q -t ed25519 -N '' -f "$PRIV/sftp-client-ed25519"
+[[ -s "$PRIV/admin-host-ed25519" ]] || ssh-keygen -q -t ed25519 -N '' -f "$PRIV/admin-host-ed25519"
+[[ -s "$PRIV/admin-client-ed25519" ]] || ssh-keygen -q -t ed25519 -N '' -f "$PRIV/admin-client-ed25519"
 printf '10.10.30.30 %s\n' "$(cat "$PRIV/sftp-host-ed25519.pub")" > "$LAB/evidence/sftp-known-hosts"
 cp "$PRIV/sftp-client-ed25519.pub" "$LAB/sftp/authorized_keys"
-chmod 600 "$PRIV"/*.key "$PRIV"/ta.key "$PRIV"/sftp-host-ed25519 "$PRIV"/sftp-client-ed25519
+cp "$PRIV/admin-client-ed25519.pub" "$LAB/sftp/admin_authorized_keys"
+printf '[10.10.20.10]:2200 %s\n' "$(cat "$PRIV/admin-host-ed25519.pub")" > "$LAB/evidence/ssh-admin-known-hosts"
+ssh-keygen -lf "$PRIV/admin-host-ed25519.pub" > "$LAB/evidence/ssh-admin-host-fingerprint.txt"
+chmod 600 "$PRIV"/*.key "$PRIV"/ta.key "$PRIV"/sftp-host-ed25519 "$PRIV"/sftp-client-ed25519 "$PRIV"/admin-host-ed25519 "$PRIV"/admin-client-ed25519
 chmod 600 "$LAB/sftp/authorized_keys"
 chmod 644 "$PUB"/*.crt
 
@@ -122,6 +127,29 @@ StrictModes yes
 LogLevel VERBOSE
 CONF
 
+cat > "$LAB/evidence/sshd-admin.conf" <<CONF
+Port 2200
+ListenAddress 10.10.20.10
+HostKey $PRIV/admin-host-ed25519
+PidFile $LAB/logs/sshd-admin.pid
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+AuthenticationMethods publickey
+AllowUsers kali
+AuthorizedKeysFile $LAB/sftp/admin_authorized_keys
+AllowTcpForwarding no
+AllowAgentForwarding no
+X11Forwarding no
+PermitTunnel no
+PermitTTY no
+UsePAM no
+StrictModes yes
+MaxAuthTries 2
+LogLevel VERBOSE
+CONF
+
 cat > "$LAB/https_server.py" <<'PY'
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -150,9 +178,10 @@ cat > "$LAB/sftp/payload.txt" <<'PAYLOAD'
 Archivo de prueba del laboratorio Cowrie. No contiene datos reales.
 PAYLOAD
 chown kali:kali "$LAB/sftp/payload.txt" "$LAB/sftp/authorized_keys" "$LAB/https_server.py"
-chmod 600 "$LAB/sftp/payload.txt" "$LAB/sftp/authorized_keys"
+chmod 600 "$LAB/sftp/payload.txt" "$LAB/sftp/authorized_keys" "$LAB/sftp/admin_authorized_keys"
 
 /usr/sbin/sshd -t -f "$LAB/evidence/sshd-sftp.conf"
+/usr/sbin/sshd -t -f "$LAB/evidence/sshd-admin.conf"
 openssl verify -CAfile "$PUB/ca.crt" "$PUB/https.crt" "$PUB/vpn-server.crt" "$PUB/vpn-client.crt" > "$LAB/evidence/cert-verify.txt"
 openssl x509 -in "$PUB/https.crt" -noout -subject -issuer -dates -ext subjectAltName > "$LAB/evidence/https-cert-summary.txt"
 
@@ -164,13 +193,18 @@ if ! ip netns exec cowrie-lan ss -lnt | grep -q '10.10.30.30:22'; then
   ip netns exec cowrie-lan /usr/sbin/sshd -D -f "$LAB/evidence/sshd-sftp.conf" -E "$LAB/logs/sshd-sftp.log" > /dev/null 2>&1 &
   echo $! > "$LAB/logs/sshd-sftp.launcher.pid"
 fi
+if ! ip netns exec cowrie-dmz ss -lnt | grep -q '10.10.20.10:2200'; then
+  ip netns exec cowrie-dmz /usr/sbin/sshd -D -f "$LAB/evidence/sshd-admin.conf" -E "$LAB/logs/sshd-admin.log" > /dev/null 2>&1 &
+  echo $! > "$LAB/logs/sshd-admin.launcher.pid"
+fi
 if ! ip netns exec cowrie-fw ss -lun | grep -q ':1194'; then
   ip netns exec cowrie-fw openvpn --config "$LAB/evidence/openvpn-server.conf" \
     --daemon --writepid "$LAB/logs/openvpn-server.pid" --log-append "$LAB/logs/openvpn-server.log"
 fi
 sleep 3
 ip netns exec cowrie-lan ss -lntp | grep -E '10\.10\.30\.30:(22|443)' > "$LAB/evidence/lan-service-listen.txt"
+ip netns exec cowrie-dmz ss -lntp | grep -E ':(2222|2200)' > "$LAB/evidence/dmz-service-listen.txt"
 ip netns exec cowrie-fw ss -lunp | grep ':1194' > "$LAB/evidence/openvpn-listen.txt"
 chown -R kali:kali "$LAB/public" "$LAB/evidence" "$LAB/logs" "$LAB/sftp"
 chmod 700 "$PRIV"
-printf 'HTTPS, SFTP y OpenVPN listos en segmentos aislados. Llaves privadas permanecen en %s/private.\n' "$LAB"
+printf 'SSH real de administración en DMZ TCP 2200, HTTPS, SFTP y OpenVPN listos en segmentos aislados. Llaves privadas permanecen en %s/private.\n' "$LAB"

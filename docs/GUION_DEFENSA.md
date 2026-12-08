@@ -16,17 +16,19 @@ Duración sugerida: 7 a 9 minutos. Este guion corresponde a la evidencia local d
 
 ## 4. Detección y registro
 
-“En la corrida del 8 de diciembre, Suricata guardó 62 alertas con firmas locales. Todas corresponden al origen WAN del laboratorio. No son 62 ataques ni una medida de eficacia general. Cowrie y rsyslog conservaron 25 eventos filtrados idénticos por TCP 514.”
+“En la corrida QA6 del 8 de diciembre, Suricata guardó 61 alertas con firmas locales. No equivalen a 61 ataques ni miden eficacia general. Cowrie y rsyslog conservaron 25 eventos filtrados idénticos por TCP 514.”
 
 ## 5. VPN y servicio protegido
 
 “Sin VPN, el cliente no llegó a TCP 22 ni 443 en la LAN. Con OpenVPN obtuvo una ruta por `tun0`. El túnel SSH verificó la host key y permitió solo HTTPS. La CA local validó el certificado. El SFTP recuperó el archivo de prueba con el mismo SHA-256.”
 
+“También probamos el SSH real de administración en TCP 2200, en el honeypot de la DMZ. Un cliente de LAN autenticó por clave y verificó la host key; desde WAN el puerto quedó bloqueado. El TCP 22 externo sigue llegando a Cowrie en TCP 2222.”
+
 “La corrida completa terminó con código cero. La evidencia agregada, con registros filtrados, está en `docs/EVIDENCIA_CORRIDA_2026-12-08.md`.”
 
 ## 6. Límites y conclusión
 
-“La corrida demuestra segmentación y monitoreo en una simulación local. No instalamos pfSense ni VMs independientes. El colector y los servicios LAN también comparten namespace. Cowrie y rsyslog coinciden en 25 eventos; todavía falta correlacionar los contadores de nftables con cada alerta por flujo.”
+“La corrida demuestra segmentación y monitoreo en una simulación local. No instalamos pfSense ni VMs independientes. Los namespaces comparten kernel y sistema de archivos. La lista final de siete verificaciones tiene evidencia en esta simulación, pero eso no prueba la arquitectura de cinco máquinas que recomienda la guía.”
 
 “La guía de la materia sugiere cinco máquinas: Kali en WAN, pfSense/OPNsense con OpenVPN y Suricata, Cowrie en DMZ, servicios HTTPS/SFTP en LAN y rsyslog en otra máquina LAN. La corrida que presentamos sigue siendo una VM con namespaces; no encontramos confirmación escrita de que el profesor haya aprobado esta u otra topología.”
 
@@ -42,15 +44,15 @@ Duración sugerida: 7 a 9 minutos. Este guion corresponde a la evidencia local d
 
 **¿Qué puntos de la lista final faltan?**
 
-“Quedan parciales el SSH real de administración en TCP 2200 y la captura de reglas en una instalación pfSense. El DNAT TCP 22 hacia Cowrie, el bloqueo DMZ→LAN, Cowrie sin privilegios, OpenVPN, rsyslog y Suricata sí tienen evidencia dentro de la VM de prueba. La topología recomendada de cinco VMs todavía no se ha montado.”
+“Los siete puntos de la lista final tienen evidencia dentro de la simulación: incluye SSH admin TCP 2200 desde LAN, TCP 22 externo hacia Cowrie, bloqueo DMZ→LAN y un snapshot de reglas nftables. La brecha grande sigue siendo de arquitectura: la guía recomienda cinco VMs y pfSense/OPNsense; probamos una Kali con namespaces.”
 
 **¿Qué calificación tiene?**
 
-“No damos una cifra porque no pudimos revisar la rúbrica vigente en Aula Virtual. La lista final de la guía tiene cinco puntos completos y dos parciales. La nota depende de la rúbrica que use el profesor.”
+“No damos una nota sobre 10 porque no pudimos revisar la rúbrica vigente en Aula Virtual. La lista final de la guía tiene siete puntos con evidencia dentro de la simulación, pero la topología de cinco VMs sugerida no está montada. La calificación final depende del profesor.”
 
-**¿Las 62 alertas equivalen a 62 ataques detectados?**
+**¿Las 61 alertas equivalen a 61 ataques detectados?**
 
-“No. Son 62 alertas de firmas locales en una corrida. Varias pueden corresponder a paquetes de una misma interacción.”
+“No. Son 61 alertas de firmas locales en una corrida. Varias pueden corresponder a paquetes de una misma interacción.”
 
 **¿Los comandos que se ven comprometieron un servidor?**
 
@@ -58,4 +60,4 @@ Duración sugerida: 7 a 9 minutos. Este guion corresponde a la evidencia local d
 
 **¿Qué cambiaríamos para cumplir mejor la guía?**
 
-“Montar las cinco VMs sugeridas, dejar OpenVPN y Suricata en pfSense, habilitar SSH real de administración en TCP 2200 y repetir las pruebas con capturas y logs separados por equipo.”
+“Montar las cinco VMs sugeridas, dejar OpenVPN y Suricata en pfSense u OPNsense y repetir la matriz con pruebas y evidencias por equipo. En la simulación actual el SSH admin TCP 2200 ya funciona desde LAN y WAN no lo alcanza.”

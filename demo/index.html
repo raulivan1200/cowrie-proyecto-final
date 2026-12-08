@@ -30,7 +30,7 @@
         <a class="button" href="../docs/INFORME_TECNICO_FINAL.md">Revisar cumplimiento</a>
         <a class="button" href="../docs/EVIDENCIA_CORRIDA_2026-12-08.md">Ver resultados verificados</a>
         <a class="button" href="../docs/Defensa-Cowrie.pptx">Descargar presentación</a>
-        <a class="button" href="https://raulivan1200.github.io/cowrie-proyecto-final/demo/downloads/Paquete_Cowrie_Entrega_2026-12-08-v5.zip">Descargar paquete completo · 14 MB</a>
+        <a class="button" href="https://raulivan1200.github.io/cowrie-proyecto-final/demo/downloads/Paquete_Cowrie_Entrega_2026-12-08-v6.zip">Descargar paquete completo · 14 MB</a>
         <a class="button" href="https://github.com/raulivan1200/cowrie-proyecto-final">Abrir proyecto en GitHub</a>
       </div>
     </div>
@@ -50,7 +50,7 @@
       <rect class="node" x="310" y="96" width="240" height="172" rx="12"/>
       <text x="338" y="138">Firewall</text><text x="338" y="168" class="small">nftables · Suricata</text><text x="338" y="196" class="small">OpenVPN · 192.168.10.2</text><text x="338" y="226" class="small">NAT y ACL</text>
       <rect class="node" x="630" y="85" width="200" height="108" rx="12"/>
-      <text x="654" y="124">DMZ · Cowrie</text><text x="654" y="155" class="small">10.10.20.10:2222</text>
+      <text x="654" y="124">DMZ · Cowrie</text><text x="654" y="153" class="small">10.10.20.10:2222</text><text x="654" y="178" class="small">SSH admin: TCP 2200</text>
       <rect class="node" x="630" y="220" width="420" height="92" rx="12"/>
       <text x="654" y="256">LAN · dos IP alias del mismo namespace</text><text x="654" y="285" class="small">rsyslog .20:514 · HTTPS/SFTP .30:443/22</text>
       <path class="accent" d="M242 178 H310"/><text x="250" y="160" class="small">SSH 22</text>
@@ -69,7 +69,7 @@
       <tbody>
         <tr><td>Kali Linux</td><td>WAN</td><td>Cliente de las pruebas de seguridad.</td></tr>
         <tr><td>pfSense u OPNsense</td><td>WAN, DMZ y LAN</td><td>Firewall, NAT, ACL, Suricata y OpenVPN.</td></tr>
-        <tr><td>Ubuntu Honeypot</td><td>DMZ</td><td>Cowrie escucha en TCP 2222; TCP 22 externo se redirige al señuelo.</td></tr>
+        <tr><td>Ubuntu Honeypot</td><td>DMZ</td><td>Cowrie en TCP 2222, OpenSSH admin en TCP 2200; TCP 22 externo se redirige al señuelo.</td></tr>
         <tr><td>Ubuntu Servicios</td><td>LAN</td><td>HTTPS, SFTP y CA propia.</td></tr>
         <tr><td>Ubuntu Logs</td><td>LAN</td><td>Recibe las bitácoras con rsyslog.</td></tr>
       </tbody>
@@ -80,7 +80,7 @@
   <section>
     <h2>Resultados de la corrida del 8 de diciembre</h2>
     <div class="grid">
-      <div class="metric"><strong>62</strong>alertas Suricata con firmas locales<span class="status">prueba completa</span></div>
+      <div class="metric"><strong>61</strong>alertas Suricata con firmas locales<span class="status">QA6 · PASS</span></div>
       <div class="metric"><strong>25</strong>eventos filtrados iguales en Cowrie y rsyslog<span class="status">SHA-256 verificado</span></div>
       <div class="metric"><strong>1</strong>túnel SSH limitado a HTTPS y host key fijada<span class="status">PASS</span></div>
     </div>
@@ -89,12 +89,13 @@
       <tbody>
         <tr><td>Cowrie y rsyslog</td><td>25 eventos filtrados idénticos en ambos archivos. La consola Cowrie emula la sesión y no ejecuta comandos en un servidor real.</td></tr>
         <tr><td>Firewall y segmentación</td><td>WAN sin VPN y DMZ no alcanzaron LAN por TCP 22/443; Cowrie llegó al colector TCP 514.</td></tr>
-        <tr><td>Suricata</td><td>62 alertas de firmas locales asociadas al origen WAN del laboratorio. No representan 62 ataques únicos ni eficacia general.</td></tr>
+        <tr><td>Suricata</td><td>61 alertas de firmas locales en QA6. No representan ataques únicos ni eficacia general.</td></tr>
+        <tr><td>SSH admin TCP 2200</td><td>Cliente LAN autenticó por clave y host key al OpenSSH real en la DMZ. WAN quedó bloqueada en ese puerto.</td></tr>
         <tr><td>OpenVPN, SSH y HTTPS</td><td>La host key pasó verificación; el túnel SSH solo reenvió HTTPS y la CA local validó el certificado.</td></tr>
         <tr><td>SFTP</td><td>Archivo ficticio transferido y recuperado por VPN con SHA-256 idéntico.</td></tr>
         <tr><td>Alcance</td><td>Una VM Kali con cuatro namespaces. Esta página abre la demo; no inicia una VM remota ni representa pfSense o las cinco VMs sugeridas en la guía.</td></tr>
-        <tr><td>SSH de administración</td><td>La guía pide usar TCP 2200 para el SSH real y reservar TCP 22 externo para Cowrie. La corrida probó TCP 22 hacia el señuelo; no implementó SSH real en TCP 2200.</td></tr>
-        <tr><td>Lista final de la guía</td><td>5 de 7 verificaciones completas; 2 parciales: SSH real en TCP 2200 y capturas de reglas pfSense. <a href="../docs/INFORME_TECNICO_FINAL.md#revisión-de-la-lista-de-la-guía">Ver desglose</a>.</td></tr>
+        <tr><td>Reglas y bloqueo</td><td>DMZ→LAN TCP 22/443 bloqueado; la captura nftables posterior a las pruebas conserva reglas y contadores. <a href="../docs/evidencia/nftables-ruleset-after-tests-2026-12-08.txt">Ver snapshot</a>.</td></tr>
+        <tr><td>Lista final de la guía</td><td>7 de 7 puntos con evidencia en la simulación local. Esto no acredita cinco VMs ni una instalación pfSense. <a href="../docs/INFORME_TECNICO_FINAL.md#revisión-de-la-lista-de-la-guía">Ver alcance</a>.</td></tr>
         <tr><td>Topología de referencia</td><td><a href="../referencias/Guia_Honeypot_Cowrie.pdf">La guía sugiere</a> cinco VMs. La corrida actual usa una VM con namespaces y no demuestra pfSense ni la topología aprobada.</td></tr>
       </tbody>
     </table>
@@ -106,7 +107,7 @@
       <source src="../video/Demo_Proyecto_Final.mp4" type="video/mp4">
       Tu navegador no puede reproducir MP4. <a href="../video/Demo_Proyecto_Final.mp4">Abrir el archivo</a>.
     </video>
-    <p class="muted">7 min 38 s · H.264, 1920 × 1080, 30 fps. El video precede a la prueba del túnel SSH; consulta los resultados enlazados arriba para la corrida más reciente.</p>
+    <p class="muted">7 min 38 s · H.264, 1920 × 1080, 30 fps. Se grabó el 2 de diciembre y no muestra las pruebas nuevas de SSH admin TCP 2200; consulta la evidencia QA6 enlazada arriba.</p>
   </section>
 
   <footer>Laboratorio defensivo local. No conectes la VM a una red bridged. GitHub Pages abre el recorrido en cualquier navegador, pero no inicia las VMs. No se muestra una nota porque la rúbrica vigente de Aula Virtual no se pudo verificar.</footer>

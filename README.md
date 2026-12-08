@@ -5,7 +5,7 @@ Proyecto defensivo para observar intentos SSH con Cowrie y comprobar filtrado, V
 ## Abrir la demo con un clic
 
 - **Desde cualquier navegador:** [abrir la demo web](https://raulivan1200.github.io/cowrie-proyecto-final/). Incluye topología, resultados, informe, presentación y video.
-- **Descargar todo el material:** [paquete de entrega ZIP · 14 MB](https://raulivan1200.github.io/cowrie-proyecto-final/demo/downloads/Paquete_Cowrie_Entrega_2026-12-08-v5.zip). Incluye scripts, evidencia filtrada, guía, informe, presentación y video; no incluye discos de máquinas virtuales.
+- **Descargar todo el material:** [paquete de entrega ZIP · 14 MB](https://raulivan1200.github.io/cowrie-proyecto-final/demo/downloads/Paquete_Cowrie_Entrega_2026-12-08-v6.zip). Incluye scripts, evidencia filtrada, guía, informe, presentación y video; no incluye discos de máquinas virtuales.
 - **Windows:** doble clic en [`ABRIR-DEMO.bat`](ABRIR-DEMO.bat).
 - **Linux o macOS:** ejecuta `bash abrir-demo.sh`.
 - También puedes abrir [`demo/index.html`](demo/index.html) en un navegador.
@@ -20,7 +20,7 @@ Se requiere una VM Kali preparada con Cowrie instalado en `/home/kali/cowrie` y 
 sudo bash scripts/lab-kali-run-all.sh
 ```
 
-El comando crea los namespaces privados, levanta Cowrie, nftables, Suricata, rsyslog, OpenVPN, HTTPS y SFTP, y ejecuta la matriz de pruebas. Se detiene si Kali tiene ruta IPv4 por defecto o si ya existen los namespaces del laboratorio. No borra ni reemplaza una corrida existente.
+El comando crea los namespaces privados, levanta Cowrie, nftables, Suricata, rsyslog, OpenVPN, OpenSSH admin en TCP 2200, HTTPS y SFTP, y ejecuta la matriz. La regla permite SSH admin solo desde LAN al honeypot DMZ; WAN no alcanza ese puerto. Se detiene si Kali tiene ruta IPv4 por defecto o si ya existen los namespaces del laboratorio. No borra ni reemplaza una corrida existente.
 
 La corrida validada el 8 de diciembre usa una sola VM con cuatro namespaces; los eventos y las pruebas pasan por una red interna sin salida externa. No la presentes como un instalador de VMs independientes, ni como una instalación de pfSense.
 
@@ -52,10 +52,11 @@ flowchart LR
   subgraph Kali[Una VM Kali Linux aislada]
     WAN[WAN · cliente\n192.168.10.50]
     FW[Firewall nftables\nSuricata · OpenVPN\n192.168.10.2]
-    DMZ[DMZ · Cowrie\n10.10.20.10:2222]
+    DMZ[DMZ · Cowrie 2222\nOpenSSH admin 2200]
     LAN[LAN\nrsyslog · HTTPS · SFTP]
     WAN -->|SSH TCP 22| FW
-    FW -->|DNAT TCP 2222| DMZ
+  FW -->|DNAT TCP 2222| DMZ
+  LAN -->|admin SSH TCP 2200| DMZ
     DMZ -->|eventos TCP 514| LAN
     WAN -.->|OpenVPN 10.8.0.0/24| FW
     FW -->|servicios internos| LAN
@@ -72,11 +73,11 @@ El plan público de ICI ubica Seguridad e Integridad de Sistemas en noveno semes
 |---|---|---|
 | Kali Linux | WAN | Cliente para las pruebas de seguridad |
 | pfSense u OPNsense | WAN, DMZ y LAN | Firewall, NAT, ACL, Suricata y OpenVPN |
-| Ubuntu Honeypot | DMZ | Cowrie en TCP 2222; el tráfico WAN entra por TCP 22 |
+| Ubuntu Honeypot | DMZ | Cowrie en TCP 2222; OpenSSH admin en TCP 2200; el tráfico WAN TCP 22 se redirige a Cowrie |
 | Ubuntu Servicios | LAN | HTTPS, SFTP y CA propia |
 | Ubuntu Logs | LAN | Recepción centralizada con rsyslog |
 
-Esta topología de cinco VMs es la que conviene usar como referencia para la defensa. La corrida disponible sigue siendo una VM con namespaces; no implementa pfSense ni las cinco máquinas. Tampoco se encontró una aprobación escrita del profesor. La [revisión frente a la guía](docs/INFORME_TECNICO_FINAL.md#revisión-de-la-lista-de-la-guía) detalla los siete puntos de verificación y sus brechas.
+Esta topología de cinco VMs es la referencia de la guía, no una aprobación docente confirmada. La corrida verificada sigue siendo una VM Kali con namespaces; no implementa pfSense ni hosts independientes. La [revisión frente a la guía](docs/INFORME_TECNICO_FINAL.md#revisión-de-la-lista-de-la-guía) explica el alcance y las siete verificaciones.
 
 ## Resultados verificados · 8 de diciembre de 2026
 
@@ -86,20 +87,21 @@ Esta topología de cinco VMs es la que conviene usar como referencia para la def
 | Hydra | Dos credenciales ficticias; una combinación válida |
 | nftables | WAN sin VPN y DMZ no alcanzaron LAN en TCP 22/443; TCP 514 llegó al colector |
 | Cowrie y rsyslog | 25 eventos filtrados idénticos en el origen y el colector |
-| Suricata | 62 alertas de firmas locales, todas del mismo origen WAN |
+| Suricata | 61 alertas de firmas locales en la corrida QA6 |
 | OpenVPN y túnel SSH | Ruta `tun0`; host key verificada; reenvío SSH limitado a HTTPS |
 | HTTPS y SFTP | CA local validada; archivo enviado y recuperado con SHA-256 idéntico |
+| SSH admin TCP 2200 | LAN llegó al OpenSSH real en el honeypot DMZ; WAN quedó bloqueada; clave y host key verificadas |
+| Reglas de firewall | Bloqueo DMZ→LAN probado y snapshot nftables guardado |
 
-Los conteos describen esta corrida y las reglas locales. No representan ataques únicos ni miden la eficacia general de Suricata. La topología continúa siendo una VM con namespaces, sin pfSense ni VMs independientes. Consulta la [evidencia filtrada](docs/EVIDENCIA_CORRIDA_2026-12-08.md) y el [informe técnico](docs/INFORME_TECNICO_FINAL.md).
+Los conteos describen la corrida QA6 y sus reglas locales. No representan ataques únicos ni miden la eficacia general de Suricata. Los siete puntos de la lista final tienen evidencia en esta simulación; no equivale a montar las cinco VMs. Consulta la [evidencia integrada](docs/EVIDENCIA_CORRIDA_2026-12-08.md), el [snapshot de nftables](docs/evidencia/nftables-ruleset-after-tests-2026-12-08.txt) y el [informe técnico](docs/INFORME_TECNICO_FINAL.md).
 
-El script verifica TCP 22/443 desde WAN, fija la host key SSH, limita el túnel a HTTPS y valida la CA local. La corrida aislada QA del 8 de diciembre pasó esas pruebas; el video del 2 de diciembre es anterior y no muestra el túnel nuevo.
-
-La guía también pide un SSH real de administración en TCP 2200. La corrida documentada no tiene ese servicio; la prueba de SSH real disponible es SFTP en TCP 22 dentro de la LAN virtual.
+La matriz verifica TCP 22/443 desde WAN, SSH admin TCP 2200 solo desde LAN, fija las host keys, limita el túnel SSH a HTTPS y valida la CA local. El video de respaldo se grabó el 2 de diciembre y no muestra la nueva prueba de SSH admin.
 
 ## Material de entrega
 
 - [Informe técnico y revisión de cumplimiento](docs/INFORME_TECNICO_FINAL.md).
 - [Resultados filtrados de la corrida verificada](docs/EVIDENCIA_CORRIDA_2026-12-08.md).
+- [Evidencia detallada de SSH admin TCP 2200 y reglas](docs/EVIDENCIA_CORRIDA_2026-12-08.md#resultados-verificados).
 - [Presentación editable para la defensa](docs/Defensa-Cowrie.pptx).
 - [Guion de defensa y preguntas](docs/GUION_DEFENSA.md).
 - [Portal de demo](demo/index.html).
