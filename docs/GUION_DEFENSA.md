@@ -28,13 +28,25 @@ Duración sugerida: 7 a 9 minutos. Este guion corresponde a la evidencia local d
 
 “La corrida demuestra segmentación y monitoreo en una simulación local. No instalamos pfSense ni VMs independientes. El colector y los servicios LAN también comparten namespace. Cowrie y rsyslog coinciden en 25 eventos; todavía falta correlacionar los contadores de nftables con cada alerta por flujo.”
 
-“La guía de la materia sugiere cinco máquinas: Kali en WAN, pfSense/OPNsense con OpenVPN y Suricata, Cowrie en DMZ, servicios HTTPS/SFTP en LAN y rsyslog en otra máquina LAN. No encontramos un comentario del profesor que confirme esa topología como aprobada. La corrida que presentamos sigue siendo una VM con namespaces.”
+“La guía de la materia sugiere cinco máquinas: Kali en WAN, pfSense/OPNsense con OpenVPN y Suricata, Cowrie en DMZ, servicios HTTPS/SFTP en LAN y rsyslog en otra máquina LAN. La corrida que presentamos sigue siendo una VM con namespaces; no encontramos confirmación escrita de que el profesor haya aprobado esta u otra topología.”
 
 ## Preguntas que puede hacer el profesor
 
 **¿El laboratorio tiene varias computadoras?**
 
 “La corrida tiene cuatro namespaces dentro de una VM Kali; comparten kernel y sistema de archivos. La guía recomienda cinco VMs independientes, pero aún no las implementamos en esta evidencia.”
+
+**¿Qué topología recomendó la guía del proyecto?**
+
+“Cinco VMs: Kali en WAN; pfSense u OPNsense con firewall, Suricata y OpenVPN; Cowrie en DMZ; un servidor HTTPS/SFTP en LAN; y rsyslog en otra VM de LAN. No encontramos un mensaje del profesor que confirme que esa fuera la topología aprobada. OpenVPN y las cinco máquinas están en la propuesta de cierre; esta corrida todavía usa namespaces en Kali.”
+
+**¿Qué puntos de la lista final faltan?**
+
+“Quedan parciales el SSH real de administración en TCP 2200 y la captura de reglas en una instalación pfSense. El DNAT TCP 22 hacia Cowrie, el bloqueo DMZ→LAN, Cowrie sin privilegios, OpenVPN, rsyslog y Suricata sí tienen evidencia dentro de la VM de prueba. La topología recomendada de cinco VMs todavía no se ha montado.”
+
+**¿Qué calificación tiene?**
+
+“No damos una cifra porque no pudimos revisar la rúbrica vigente en Aula Virtual. La lista final de la guía tiene cinco puntos completos y dos parciales. La nota depende de la rúbrica que use el profesor.”
 
 **¿Las 62 alertas equivalen a 62 ataques detectados?**
 
@@ -44,6 +56,6 @@ Duración sugerida: 7 a 9 minutos. Este guion corresponde a la evidencia local d
 
 “No. Cowrie emuló las respuestas en el honeypot. La prueba usó credenciales inventadas y no tocó servicios externos.”
 
-**¿Qué cambiarían para tener mayor aislamiento?**
+**¿Qué cambiaríamos para cumplir mejor la guía?**
 
-“Montar las cinco VMs que sugiere la guía, mantener OpenVPN en pfSense y repetir la matriz con evidencia separada de WAN, DMZ, servicios LAN y logs.”
+“Montar las cinco VMs sugeridas, dejar OpenVPN y Suricata en pfSense, habilitar SSH real de administración en TCP 2200 y repetir las pruebas con capturas y logs separados por equipo.”

@@ -16,11 +16,25 @@ Los resultados comprueban esta configuración aislada. **No demuestran una insta
 
 La corrida nueva también validó el bloqueo WAN→LAN previo a OpenVPN, la host key SFTP, el túnel SSH autenticado por clave y limitado a HTTPS, el certificado de la CA local y la transferencia SFTP. La salida filtrada está en `docs/EVIDENCIA_CORRIDA_2026-12-08.md`; no se incluyen llaves ni registros crudos.
 
-## Alineación con la consigna y topología
+## Alineación con la carrera y la guía del proyecto
 
-El plan público de ICI ubica Seguridad e Integridad de Sistemas en noveno semestre y la relaciona con la formación en redes de la carrera. Ese documento no publica los resultados de aprendizaje de esta asignatura ni define la topología del proyecto. El recurso de Aula Virtual enlazado desde los materiales solicita iniciar sesión; no pude comprobar allí la rúbrica vigente ni un comentario de aprobación docente. Por eso la calificación siguiente es una estimación provisional basada en el desglose de 25 puntos anotado en los materiales del proyecto, no una nota oficial.
+El [plan público de Ingeniería en Computación Inteligente de la UAA](https://www.uaa.mx/portal/wp-content/uploads/2024/02/LIBRO-DE-PROFESIONES-2024-1.pdf#page=65) ubica Seguridad e Integridad de Sistemas en noveno semestre. El catálogo del [Departamento de Sistemas Electrónicos](https://dse.ccbas.uaa.mx/carreras-apoyadas/) la registra con siete créditos en la academia de Redes y Sistemas Distribuidos. Esos documentos ubican la asignatura dentro del plan, pero no publican sus resultados de aprendizaje ni la rúbrica vigente.
 
-La [guía de referencia del proyecto](../referencias/Guia_Honeypot_Cowrie.pdf) sugiere cinco VMs: Kali en WAN; pfSense/OPNsense como firewall, NAT, Suricata y VPN; Ubuntu con Cowrie en DMZ; Ubuntu con HTTPS/SFTP en LAN; y Ubuntu para rsyslog en LAN. Esa es la topología recomendada por el material de la materia. Los archivos disponibles no demuestran que el profesor haya validado una variante específica ni que la guía equivalga a su aprobación.
+La [guía del proyecto](../referencias/Guia_Honeypot_Cowrie.pdf) sí especifica el trabajo esperado: un honeypot Cowrie aislado en DMZ, firewall y ACL, VPN, Suricata, bitácoras centralizadas, pruebas contra el montaje y evidencia. Recomienda cinco máquinas virtuales y termina con una lista de siete verificaciones. No se encontró una indicación escrita que confirme que el profesor aprobó una topología distinta. Aula Virtual requiere inicio de sesión; la rúbrica vigente y cualquier comentario docente siguen sin verificarse.
+
+### Revisión de la lista de la guía
+
+| Verificación | Estado | Evidencia disponible | Brecha |
+|---|---|---|---|
+| SSH real de administración en TCP 2200 y TCP 22 externo dirigido a Cowrie | Parcial | La prueba envía WAN TCP 22 por DNAT a Cowrie TCP 2222. | No existe ni se probó un servicio SSH real de administración en TCP 2200. |
+| Cowrie ejecutado sin privilegios | Cumple | El script inicia Cowrie con `runuser -u kali`. | La corrida usa el usuario `kali` dentro de Kali; no una VM Ubuntu separada. |
+| Bloqueo DMZ→LAN y capturas de reglas | Parcial | La matriz probó el bloqueo TCP 22/443 desde DMZ. | La prueba usa namespaces de una VM; no hay captura de reglas pfSense porque no se instaló pfSense. |
+| Envío centralizado de bitácoras | Cumple | 25 eventos filtrados de Cowrie y rsyslog coinciden byte por byte. | Colector y servicios LAN son alias dentro del mismo namespace. |
+| Alertas de Suricata durante la prueba | Cumple | 62 alertas de reglas locales, asociadas al origen WAN del laboratorio. | No son 62 ataques únicos ni una medición general de eficacia. |
+| Script de prueba y video de respaldo | Cumple | `scripts/lab-kali-run-all.sh` y el video de 7:38 están disponibles. | El video se grabó el 2 de diciembre y no muestra el túnel SSH probado el 8. |
+| Entrega sin llaves privadas | Cumple | El ZIP v5 revisado no contiene llaves privadas ni registros crudos. | Las llaves se generan solo durante la ejecución local del laboratorio. |
+
+Cinco de las siete verificaciones se cumplen por completo y dos quedan parciales. La guía recomienda esta topología de cinco VMs: Kali en WAN; pfSense/OPNsense con NAT, ACL, Suricata y OpenVPN; Ubuntu con Cowrie en DMZ; Ubuntu con HTTPS/SFTP y CA en LAN; y Ubuntu con rsyslog en LAN. La corrida presentada usa una sola VM Kali con cuatro namespaces. No se probó la topología de cinco VMs ni se confirmó que el profesor la haya aprobado.
 
 ### Topología ejecutada
 
@@ -66,7 +80,7 @@ flowchart LR
 | SFTP | Acceso solo con clave Ed25519 y host key conocida | Transferir un archivo ficticio y comparar SHA-256 |
 | Registro | Cowrie reenvía eventos por TCP 514 a rsyslog; las copias compartibles se filtran | Centralizar evidencia sin divulgar contraseñas del honeypot |
 
-En la versión actual, `sshd` permite el reenvío local solo con clave y limita `PermitOpen` a `10.10.30.30:443`. El cliente verifica la clave pública del servidor antes de abrir el túnel. Cuando corras la prueba, el script guardará el resultado en `ssh-tunnel-result.txt`.
+En la corrida del 8 de diciembre, `sshd` permitió el reenvío local solo con clave y limitó `PermitOpen` a `10.10.30.30:443`. El cliente verificó la clave pública del servidor antes de abrir el túnel. El resultado quedó registrado en `ssh-tunnel-result.txt`.
 
 ## Resultados y evidencia
 
@@ -104,19 +118,11 @@ La corrida pasa también la matriz añadida el 8 de diciembre: el cliente WAN no
 - **El demo web no inicia la VM.** Abre en un clic desde GitHub Pages y muestra diagramas, resultados y video. El laboratorio vivo requiere un equipo con VMware y Kali preparada.
 - **Reglas IDS de laboratorio.** Describirlas como firmas locales simples y evitar conclusiones sobre tasa de detección o eficacia general.
 
-## Estimación contra la rúbrica de 25 puntos
+## Evaluación y pasos para cerrar brechas
 
-Esta estimación valora los materiales y la evidencia disponibles; no predice la nota del docente. El desglose de 25 puntos no pudo verificarse en Aula Virtual durante esta revisión, que mostró el inicio de sesión.
+No asigno una nota numérica: el desglose de 25 puntos que aparecía en borradores anteriores no se pudo contrastar con la rúbrica vigente de Aula Virtual. La revisión defendible con los documentos disponibles es la lista del material del proyecto: cinco verificaciones completas y dos parciales. El resultado no permite asegurar una calificación de 10.
 
-| Criterio | Máximo | Estimación actual | Razón |
-|---|---:|---:|---|
-| Diseño y documentación | 5 | 4 | Informe y evidencia reproducible; falta confirmar la topología aprobada |
-| Infraestructura y comunicaciones | 10 | 8 | VPN, ACL, HTTPS, SSH restringido y SFTP probados; la guía sugiere cinco VMs y esta corrida usa una |
-| Control y monitoreo | 5 | 5 | 25 eventos Cowrie/rsyslog idénticos y 62 alertas Suricata del mismo origen; falta correlación con nftables |
-| Presentación y defensa | 5 | 4 | Deck, demo web y video listos; falta evaluar la exposición oral |
-| **Total estimado** | **25** | **21/25** | **8.4/10 equivalente; estimación propia y condicional, no oficial** |
-
-Para aspirar al puntaje máximo, el paso técnico pendiente es montar la topología de cinco VMs de la guía y repetir la matriz, si el tiempo y el entorno lo permiten. También falta confirmar si el profesor aceptó ese diseño. Practica la defensa y presenta siempre el alcance real. La página pública abre la demo en un clic, pero no arranca VMs remotas.
+La brecha de mayor impacto es la topología: la guía recomienda cinco VMs con OpenVPN y Suricata en pfSense/OPNsense, mientras la corrida probada usa una VM con namespaces. También falta el SSH real de administración en TCP 2200 y una captura del filtrado en pfSense. Para cerrar esos puntos hacen falta las cuatro máquinas adicionales, configurar redes independientes, repetir la matriz y guardar capturas y un video de esa corrida. La demo pública abre el recorrido en cualquier navegador, pero no inicia VMs remotas.
 
 ## Bitácora
 
@@ -137,11 +143,11 @@ Para aspirar al puntaje máximo, el paso técnico pendiente es montar la topolog
 
 ## Conclusión
 
-La corrida demuestra controles defensivos dentro de una simulación aislada de una VM. La estimación provisional es 21/25 bajo el desglose anotado en materiales previos. La rúbrica y la aprobación de topología del profesor no se pudieron comprobar; el proyecto no demuestra pfSense ni VMs independientes.
+La corrida demuestra controles defensivos dentro de una simulación aislada de una VM. Cinco de las siete verificaciones de la guía cuentan con evidencia completa y dos son parciales. No se asigna una calificación porque no se pudo comprobar la rúbrica vigente ni la aprobación de la topología por parte del profesor. El proyecto no demuestra pfSense ni VMs independientes.
 
 ## Bibliografía
 
-1. Universidad Autónoma de Aguascalientes. *Seguridad e Integridad de Sistemas, ICI, 9.º semestre. Consigna del proyecto final y rúbrica.* Aula Virtual: https://aulavirtual.uaa.mx/mod/resource/view.php?id=425767
+1. Universidad Autónoma de Aguascalientes. *Recurso de la asignatura Seguridad e Integridad de Sistemas.* Aula Virtual (requiere inicio de sesión; consigna y rúbrica vigentes no verificadas): https://aulavirtual.uaa.mx/mod/resource/view.php?id=425767
 2. Universidad Autónoma de Aguascalientes. *Libro de Profesiones 2024: Ingeniería en Computación Inteligente, plan de estudios.* https://www.uaa.mx/portal/wp-content/uploads/2024/02/LIBRO-DE-PROFESIONES-2024-1.pdf#page=65
 3. Cowrie Project. *Cowrie Documentation: Installation.* https://docs.cowrie.org/en/stable/INSTALL.html
 4. Cowrie Project. *Cowrie Documentation: Configuration.* https://docs.cowrie.org/en/stable/CONFIG.html

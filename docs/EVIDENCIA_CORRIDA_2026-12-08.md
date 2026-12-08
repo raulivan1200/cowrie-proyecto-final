@@ -23,4 +23,6 @@ La corrida comprueba esta configuración y estos controles dentro de un laborato
 
 La prueba **no** implementa pfSense ni varias VMs independientes. El firewall, Cowrie, colector y servicios se ejecutan en namespaces de una sola VM Kali. La guía del proyecto sugiere cinco VMs (Kali WAN, pfSense/OPNsense, Cowrie DMZ, servicios LAN y rsyslog LAN), pero el proyecto no conserva una confirmación escrita de que el profesor haya aprobado esa topología.
 
+La guía también pide mover el SSH real de administración al puerto TCP 2200, conservar el TCP 22 externo para Cowrie y guardar capturas de las reglas. Esta corrida probó el DNAT WAN TCP 22 hacia Cowrie TCP 2222 y el bloqueo DMZ→LAN con nftables; no probó un SSH real en TCP 2200 ni tiene capturas de pfSense, que no se instaló. El SSH real probado para el túnel y SFTP pertenece al servicio LAN virtual.
+
 No se incluyen llaves, contraseñas, registros crudos ni archivos `private/`. Los resultados provienen de `lab-kali-run-all.sh`; el entorno y los límites se describen en el informe técnico.

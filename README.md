@@ -5,12 +5,12 @@ Proyecto defensivo para observar intentos SSH con Cowrie y comprobar filtrado, V
 ## Abrir la demo con un clic
 
 - **Desde cualquier navegador:** [abrir la demo web](https://raulivan1200.github.io/cowrie-proyecto-final/). Incluye topología, resultados, informe, presentación y video.
-- **Descargar todo el material:** [paquete de entrega ZIP · 14 MB](https://raulivan1200.github.io/cowrie-proyecto-final/demo/downloads/Paquete_Cowrie_Entrega_2026-12-08-v4.zip). Incluye scripts, evidencia filtrada, guía, informe, presentación y video; no incluye discos de máquinas virtuales.
+- **Descargar todo el material:** [paquete de entrega ZIP · 14 MB](https://raulivan1200.github.io/cowrie-proyecto-final/demo/downloads/Paquete_Cowrie_Entrega_2026-12-08-v5.zip). Incluye scripts, evidencia filtrada, guía, informe, presentación y video; no incluye discos de máquinas virtuales.
 - **Windows:** doble clic en [`ABRIR-DEMO.bat`](ABRIR-DEMO.bat).
 - **Linux o macOS:** ejecuta `bash abrir-demo.sh`.
 - También puedes abrir [`demo/index.html`](demo/index.html) en un navegador.
 
-La página abre el recorrido completo del proyecto. **No arranca una máquina virtual remota**: para ejecutar la red en vivo necesitas una VM Kali preparada con VMware y correr el comando de abajo.
+La página abre el recorrido completo del proyecto desde cualquier navegador. **No arranca una máquina virtual remota**: para ejecutar la red en vivo necesitas una VM Kali preparada con VMware y correr el comando de abajo.
 
 ## Iniciar el laboratorio en Kali
 
@@ -62,7 +62,21 @@ flowchart LR
   end
 ```
 
-El colector `10.10.30.20` y los servicios `10.10.30.30` son direcciones alias de una misma interfaz en `cowrie-lan`. La guía de referencia propone **cinco VMs**: Kali en WAN, pfSense/OPNsense con Suricata y VPN, Ubuntu con Cowrie en DMZ, Ubuntu de servicios LAN y Ubuntu de logs LAN. **Esta corrida no implementa esa topología:** usa una VM con namespaces y nftables. El recurso del curso requiere iniciar sesión y no encontramos un visto bueno escrito del profesor.
+El colector `10.10.30.20` y los servicios `10.10.30.30` son direcciones alias de una misma interfaz en `cowrie-lan`.
+
+## Topología sugerida por la guía del proyecto
+
+El plan público de ICI ubica Seguridad e Integridad de Sistemas en noveno semestre, pero no publica los resultados de aprendizaje de la asignatura. La guía específica del proyecto recomienda cinco máquinas:
+
+| Máquina | Segmento | Función |
+|---|---|---|
+| Kali Linux | WAN | Cliente para las pruebas de seguridad |
+| pfSense u OPNsense | WAN, DMZ y LAN | Firewall, NAT, ACL, Suricata y OpenVPN |
+| Ubuntu Honeypot | DMZ | Cowrie en TCP 2222; el tráfico WAN entra por TCP 22 |
+| Ubuntu Servicios | LAN | HTTPS, SFTP y CA propia |
+| Ubuntu Logs | LAN | Recepción centralizada con rsyslog |
+
+Esta topología de cinco VMs es la que conviene usar como referencia para la defensa. La corrida disponible sigue siendo una VM con namespaces; no implementa pfSense ni las cinco máquinas. Tampoco se encontró una aprobación escrita del profesor. La [revisión frente a la guía](docs/INFORME_TECNICO_FINAL.md#revisión-de-la-lista-de-la-guía) detalla los siete puntos de verificación y sus brechas.
 
 ## Resultados verificados · 8 de diciembre de 2026
 
@@ -78,11 +92,13 @@ El colector `10.10.30.20` y los servicios `10.10.30.30` son direcciones alias de
 
 Los conteos describen esta corrida y las reglas locales. No representan ataques únicos ni miden la eficacia general de Suricata. La topología continúa siendo una VM con namespaces, sin pfSense ni VMs independientes. Consulta la [evidencia filtrada](docs/EVIDENCIA_CORRIDA_2026-12-08.md) y el [informe técnico](docs/INFORME_TECNICO_FINAL.md).
 
-El script verifica TCP 22/443 desde WAN, fija la host key SSH, limita el túnel a HTTPS y valida la CA local. La corrida aislada QA del 8 de diciembre pasó esas pruebas; el video del 2 de diciembre sigue siendo un respaldo anterior y no muestra el túnel nuevo.
+El script verifica TCP 22/443 desde WAN, fija la host key SSH, limita el túnel a HTTPS y valida la CA local. La corrida aislada QA del 8 de diciembre pasó esas pruebas; el video del 2 de diciembre es anterior y no muestra el túnel nuevo.
+
+La guía también pide un SSH real de administración en TCP 2200. La corrida documentada no tiene ese servicio; la prueba de SSH real disponible es SFTP en TCP 22 dentro de la LAN virtual.
 
 ## Material de entrega
 
-- [Informe técnico y estimación contra rúbrica](docs/INFORME_TECNICO_FINAL.md).
+- [Informe técnico y revisión de cumplimiento](docs/INFORME_TECNICO_FINAL.md).
 - [Resultados filtrados de la corrida verificada](docs/EVIDENCIA_CORRIDA_2026-12-08.md).
 - [Presentación editable para la defensa](docs/Defensa-Cowrie.pptx).
 - [Guion de defensa y preguntas](docs/GUION_DEFENSA.md).
@@ -90,7 +106,7 @@ El script verifica TCP 22/443 desde WAN, fija la host key SSH, limita el túnel 
 - [Video de respaldo](video/Demo_Proyecto_Final.mp4) · grabado el 2 de diciembre; no muestra el túnel SSH validado después.
 - [Guion del video](GUION_DEMO.txt).
 - [Guía de referencia Cowrie](referencias/Guia_Honeypot_Cowrie.pdf).
-- [Plan público de ICI de la UAA](https://www.uaa.mx/portal/wp-content/uploads/2024/02/LIBRO-DE-PROFESIONES-2024-1.pdf#page=65): ubica Seguridad e Integridad de Sistemas en noveno semestre; no especifica la topología del proyecto.
+- [Plan público de ICI de la UAA](https://www.uaa.mx/portal/wp-content/uploads/2024/02/LIBRO-DE-PROFESIONES-2024-1.pdf#page=65): ubica Seguridad e Integridad de Sistemas en noveno semestre; no publica los resultados de aprendizaje de la asignatura.
 
 ## Seguridad y alcance
 
@@ -98,7 +114,7 @@ Ejecuta Nmap y Hydra únicamente contra los destinos privados del laboratorio. N
 
 ## Referencias
 
-- [Consigna y rúbrica de la asignatura](https://aulavirtual.uaa.mx/mod/resource/view.php?id=425767).
+- [Recurso de la asignatura en Aula Virtual](https://aulavirtual.uaa.mx/mod/resource/view.php?id=425767): requiere inicio de sesión; la rúbrica vigente no se pudo verificar.
 - [Instalación de Cowrie](https://docs.cowrie.org/en/stable/INSTALL.html) y [configuración](https://docs.cowrie.org/en/stable/CONFIG.html).
 - [Manual de OpenVPN 2.6](https://openvpn.net/community-docs/community-articles/openvpn-2-6-manual.html).
 - [Wiki de nftables](https://wiki.nftables.org/wiki-nftables/index.php/Main_Page).
