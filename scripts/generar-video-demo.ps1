@@ -1,14 +1,17 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $configPath = Join-Path $projectRoot 'video\demo-qa6.json'
 $videoPath = Join-Path $projectRoot 'video\Demo_Proyecto_Final.mp4'
 $vttPath = Join-Path $projectRoot 'video\Demo_Proyecto_Final.vtt'
 $posterPath = Join-Path $projectRoot 'video\portada-demo-qa6.jpg'
+$coverArtPath = Join-Path $projectRoot 'video\portada-watchdogs2-qa6.jpg'
 $ffmpeg = (Get-Command ffmpeg.exe -ErrorAction Stop).Source
 $config = Get-Content -LiteralPath $configPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $script:config = $config
 Add-Type -AssemblyName System.Speech
 Add-Type -AssemblyName System.Drawing
+if (-not (Test-Path -LiteralPath $coverArtPath -PathType Leaf)) { throw "Falta el arte de portada: $coverArtPath" }
+$script:coverArt = [Drawing.Image]::FromFile($coverArtPath)
 
 $buildPath = Join-Path $env:TEMP ('cowrie-qa6-video-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 $framesPath = Join-Path $buildPath 'frames'
@@ -99,6 +102,8 @@ function New-Frame([object]$Scene,[string]$Command,[bool]$ShowOutput,[bool]$Cove
     $g.FillRectangle($lime,0,0,1280,10)
     if($Cover){
         $g.FillPolygon($black,[Drawing.Point[]]@([Drawing.Point]::new(64,112),[Drawing.Point]::new(1208,98),[Drawing.Point]::new(1192,478),[Drawing.Point]::new(1128,490),[Drawing.Point]::new(1112,481),[Drawing.Point]::new(1057,502),[Drawing.Point]::new(1008,488),[Drawing.Point]::new(947,505),[Drawing.Point]::new(900,490),[Drawing.Point]::new(845,499),[Drawing.Point]::new(793,484),[Drawing.Point]::new(740,506),[Drawing.Point]::new(684,487),[Drawing.Point]::new(630,500),[Drawing.Point]::new(573,484),[Drawing.Point]::new(514,502),[Drawing.Point]::new(458,486),[Drawing.Point]::new(404,499),[Drawing.Point]::new(348,484),[Drawing.Point]::new(295,503),[Drawing.Point]::new(238,486),[Drawing.Point]::new(178,499),[Drawing.Point]::new(118,486),[Drawing.Point]::new(64,490)))
+        $g.DrawImage($script:coverArt,[Drawing.Rectangle]::new(842,119,350,350))
+        $coverPen=[Drawing.Pen]::new([Drawing.Color]::Black,5);$g.DrawRectangle($coverPen,842,119,350,350);$coverPen.Dispose()
         $g.FillRectangle($lime,98,145,280,38);$g.DrawString('QA6 · 8 DIC 2026',$fonts.tiny,$black,110,156)
         $g.DrawString('LABORATORIO',$fonts.title,$white,98,218);$g.DrawString('COWRIE',$fonts.title,$lime,98,278)
         $g.DrawString('UNA VM KALI · CUATRO ESPACIOS DE RED',$fonts.sub,$white,102,358)
@@ -118,7 +123,9 @@ function New-Frame([object]$Scene,[string]$Command,[bool]$ShowOutput,[bool]$Cove
         if($Final){
             $g.DrawString([string]$Scene.outputLabel,$fonts.tiny,$lime,98,264);$y=302
             foreach($line in $Scene.output){$g.DrawString([string]$line,$fonts.out,$white,98,$y);$y+=40}
-            $g.DrawString('PROPUESTA · 5 máquinas independientes · PENDIENTE',$fonts.out,$lime,98,520)
+            $g.DrawImage($script:coverArt,[Drawing.Rectangle]::new(868,226,310,310))
+            $finalArtPen=[Drawing.Pen]::new([Drawing.Color]::White,4);$g.DrawRectangle($finalArtPen,868,226,310,310);$finalArtPen.Dispose()
+            $g.FillRectangle($lime,868,542,310,28);$g.DrawString('CINCO VMs · PROPUESTA',$fonts.tiny,$black,882,548)
         }elseif($ShowOutput){
             $g.DrawString([string]$Scene.outputLabel,$fonts.tiny,$lime,98,264);$y=302
             foreach($line in $Scene.output){$g.DrawString([string]$line,$fonts.out,$white,98,$y);$y+=40}
@@ -186,7 +193,12 @@ $writer.Write([Text.Encoding]::ASCII.GetBytes('data'));$writer.Write([uint32]$au
 [IO.File]::WriteAllBytes($audioFile,$wave.ToArray());$writer.Dispose();$wave.Dispose()
 
 $vtt=[Text.StringBuilder]::new();[void]$vtt.AppendLine('WEBVTT');[void]$vtt.AppendLine()
-foreach($cue in $cues){[void]$vtt.AppendLine([string]$cue.No);[void]$vtt.AppendLine((Timecode $cue.Start)+' --> '+(Timecode $cue.End));[void]$vtt.AppendLine([string]$cue.Text);[void]$vtt.AppendLine()}
+foreach($cue in $cues){
+    [void]$vtt.AppendLine([string]$cue.No)
+    [void]$vtt.AppendLine((Timecode $cue.Start)+' --> '+(Timecode $cue.End))
+    [void]$vtt.AppendLine([string]$cue.Text)
+    if($cue.No -lt $cues.Count){[void]$vtt.AppendLine()}
+}
 [IO.File]::WriteAllText($vttPath,$vtt.ToString(),[Text.UTF8Encoding]::new($false))
 
 $concat=Join-Path $buildPath 'timeline.ffconcat';$lines=[Collections.Generic.List[string]]::new();$lines.Add('ffconcat version 1.0')
@@ -202,6 +214,7 @@ $ErrorActionPreference = 'Continue'
 $ffmpegExit = $LASTEXITCODE
 $ErrorActionPreference = $previousErrorActionPreference
 if($ffmpegExit -ne 0){Get-Content $log;throw "FFmpeg falló. Registro: $log"}
+$script:coverArt.Dispose()
 foreach($font in $fonts.Values){$font.Dispose()}
 $mb=[Math]::Round((Get-Item $videoPath).Length/1MB,1)
 Write-Output ("MP4 creado: {0:N2} min · {1:N1} MB · {2} subtítulos VTT sincronizados." -f ($elapsed/60),$mb,$cues.Count)

@@ -7,7 +7,7 @@
   <meta name="description" content="Recorrido visual y evidencia de la corrida QA6 del laboratorio Cowrie, realizada en una VM Kali aislada.">
   <title>Laboratorio Cowrie · recorrido QA6</title>
   <style>
-    :root{color-scheme:light;--paper:#f2efe7;--panel:#fffdf7;--ink:#171717;--muted:#454545;--lime:#c8ef00;--line:#171717;--red:#d93325;--shadow:7px 7px 0 var(--ink)}
+    :root{color-scheme:light;--paper:#f2efe7;--panel:#fffdf7;--ink:#171717;--muted:#454545;--lime:#c8ef00;--line:#171717;--red:#d93325;--shadow:7px 7px 0 var(--ink);--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1)}
     *{box-sizing:border-box}
     html{scroll-behavior:smooth}
     body{margin:0;border-top:10px solid var(--lime);background-color:var(--paper);background-image:radial-gradient(#171717 0.65px,transparent 0.65px);background-size:8px 8px;color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
@@ -16,7 +16,7 @@
     a:hover{background:var(--lime);color:var(--ink)}
     a:focus-visible,button:focus-visible,summary:focus-visible,video:focus-visible{outline:4px solid #1c4ed8;outline-offset:3px}
     .paper{background:var(--panel);border:3px solid var(--ink);box-shadow:var(--shadow)}
-    header{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;padding:28px 30px 30px;background:var(--panel);border:3px solid var(--ink);box-shadow:var(--shadow);overflow:hidden}
+    header{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr);gap:24px;align-items:stretch;padding:28px 30px 30px;background:var(--panel);border:3px solid var(--ink);box-shadow:var(--shadow);overflow:hidden;animation:hero-arrive 480ms var(--ease-out) both}
     header::after{content:"";position:absolute;z-index:0;width:190px;height:190px;right:-38px;top:-42px;background-image:radial-gradient(var(--ink) 1.2px,transparent 1.3px);background-size:9px 9px;opacity:.16;clip-path:polygon(20% 0,100% 8%,91% 30%,100% 51%,86% 73%,98% 100%,0 93%,12% 70%,0 52%,14% 30%,3% 11%)}
     header>*{position:relative;z-index:1}
     header>div{min-width:0}
@@ -26,7 +26,9 @@
     p{margin:10px 0}
     .eyebrow{display:inline-block;max-width:100%;padding:5px 9px;background:var(--lime);border:2px solid var(--ink);font-size:.78rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;overflow-wrap:anywhere}
     .muted{color:var(--muted)}
-    .date-tag{max-width:190px;padding:12px;background:var(--ink);color:var(--lime);font-size:.83rem;font-weight:900;line-height:1.4;text-transform:uppercase;transform:rotate(2deg)}
+    .hero-art{position:relative;min-width:0;min-height:340px;margin:0;overflow:hidden;border:3px solid var(--ink);background:var(--ink);box-shadow:6px 6px 0 var(--lime);clip-path:polygon(0 2%,100% 0,98% 11%,100% 23%,98% 37%,100% 51%,98% 66%,100% 81%,98% 96%,0 100%,2% 83%,0 67%,2% 51%,0 34%,2% 18%)}
+    .hero-art img{display:block;width:100%;height:100%;min-height:340px;object-fit:cover;object-position:34% center}
+    .date-tag{position:absolute;right:12px;bottom:12px;max-width:calc(100% - 24px);padding:12px;background:var(--ink);color:var(--lime);font-size:.83rem;font-weight:900;line-height:1.4;text-transform:uppercase;transform:rotate(2deg);border:2px solid var(--panel)}
     .buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
     .button,button{display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);font:800 .96rem/1.2 "Segoe UI",Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
     .button:hover,button:hover{background:var(--lime);color:var(--ink)}
@@ -39,13 +41,14 @@
     .topology text{font-family:"Segoe UI",Arial,sans-serif;fill:#fff;font-size:18px;font-weight:700}
     .topology .small{font-size:14px;fill:#e7e7e2;font-weight:500}
     .topology .node{fill:#222;stroke:#e7e7e2;stroke-width:2}
-    .topology .route{fill:none;stroke:var(--lime);stroke-width:3;opacity:.18;transition:opacity .2s,stroke-width .2s}
+    .topology .route{fill:none;stroke:var(--lime);stroke-width:3;opacity:.18;transition:opacity 220ms var(--ease-in-out)}
     .topology .route.route-dashed{stroke:#fff;stroke-dasharray:8 7}
     .topology .route-label{fill:#e9ff8a;opacity:.24;transition:opacity .2s}
     .topology .route-dot{fill:#171717;stroke:var(--lime);stroke-width:3;opacity:.28;transition:opacity .2s}
     .topology[data-scene="1"] .route-1,.topology[data-scene="2"] .route-2,.topology[data-scene="3"] .route-3{opacity:1;stroke-width:5}
     .topology[data-scene="1"] .label-1,.topology[data-scene="2"] .label-2,.topology[data-scene="3"] .label-3{opacity:1}
-    .topology[data-scene="1"] .dot-1,.topology[data-scene="2"] .dot-2,.topology[data-scene="3"] .dot-3{opacity:1}
+    .topology[data-scene="1"] .dot-1,.topology[data-scene="2"] .dot-2,.topology[data-scene="3"] .dot-3{opacity:1;animation:route-beacon 480ms var(--ease-out) 1}
+    .topology .route-dot{transform-box:fill-box;transform-origin:center}
     .tour-intro{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin:8px 0 12px}
     .tour-controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
     .tour-controls button{flex:1 1 auto}
@@ -76,10 +79,16 @@
     .proposal{border-left:10px solid var(--lime)}
     .footnote{padding:14px 16px;border-left:6px solid var(--red);background:#fff1eb}
     .links-list{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 0;padding-left:20px}
+    @keyframes hero-arrive{from{opacity:0;transform:translateY(1%)}to{opacity:1;transform:translateY(0)}}
+    @keyframes hero-fade{from{opacity:0}to{opacity:1}}
+    @keyframes route-beacon{from{opacity:.4;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
+    @keyframes route-beacon-fade{from{opacity:.45}to{opacity:1}}
     @media(max-width:760px){
       main{padding:18px 14px 52px}
       header{grid-template-columns:1fr;padding:22px 18px}
-      .date-tag{max-width:none;transform:none}
+      .hero-art{height:clamp(230px,64vw,360px);min-height:0;transform:none}
+      .hero-art img{height:100%;min-height:0}
+      .date-tag{max-width:calc(100% - 24px);transform:none}
       section{padding:18px 15px}
       .scene-grid,.grid,.steps{grid-template-columns:1fr}
       .scene-note,.steps li{min-height:auto}
@@ -89,7 +98,9 @@
     }
     @media(prefers-reduced-motion:reduce){
       html{scroll-behavior:auto}
-      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+      header{animation:hero-fade 160ms ease-out both}
+      .topology .route{transition-duration:120ms}
+      .topology[data-scene="1"] .dot-1,.topology[data-scene="2"] .dot-2,.topology[data-scene="3"] .dot-3{animation:route-beacon-fade 150ms ease-out 1}
     }
   </style>
 </head>
@@ -110,7 +121,10 @@
         <a class="button dark" href="https://github.com/raulivan1200/cowrie-proyecto-final">Abrir proyecto en GitHub</a>
       </div>
     </div>
-    <div class="date-tag">Corrida QA6<br>8 de diciembre de 2026</div>
+    <figure class="hero-art">
+      <img src="../video/portada-watchdogs2-qa6.jpg" alt="Ilustración de un hacker con capucha que sostiene una cámara de vigilancia, en blanco, negro y verde ácido">
+      <figcaption class="date-tag">Corrida QA6<br>8 de diciembre de 2026</figcaption>
+    </figure>
   </header>
 
   <section id="route-tour" aria-labelledby="tour-title" tabindex="0">

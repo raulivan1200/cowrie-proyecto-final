@@ -107,6 +107,7 @@ La matriz verifica TCP 22/443 desde WAN, SSH admin TCP 2200 solo desde LAN, fija
 - [Guion de la presentación](docs/GUION_DEFENSA.md).
 - [Portal de demo](demo/index.html).
 - [Video principal QA6](video/Demo_Proyecto_Final.mp4) · dura 2:46 e incluye narración sintética en español y subtítulos WebVTT. La terminal es una recreación basada en las fuentes documentadas.
+- [Arte original de la portada](video/portada-watchdogs2-qa6.jpg) · collage de cómic en blanco, negro y verde ácido.
 - [Video de respaldo](video/Demo_Proyecto_Final-respaldo-2026-12-02.mp4) · grabado el 2 de diciembre; no muestra la prueba posterior de SSH admin.
 - [Guion y fuentes del video QA6](video/guion-demo-qa6.md). El archivo editable de escenas está en `video/demo-qa6.json`; se genera con `scripts/generar-video-demo.ps1`.
 - [Guion del video](GUION_DEMO.txt).
