@@ -5,6 +5,7 @@ Proyecto defensivo para observar intentos SSH con Cowrie y comprobar filtrado, V
 ## Abrir la demo con un clic
 
 - **Desde cualquier navegador:** [abrir la demo web](https://raulivan1200.github.io/cowrie-proyecto-final/). Incluye topología, resultados, informe, presentación y video.
+- **Descargar todo el material:** [paquete de entrega ZIP · 14 MB](https://raulivan1200.github.io/cowrie-proyecto-final/demo/downloads/Paquete_Cowrie_Entrega_2026-12-08-v4.zip). Incluye scripts, evidencia filtrada, guía, informe, presentación y video; no incluye discos de máquinas virtuales.
 - **Windows:** doble clic en [`ABRIR-DEMO.bat`](ABRIR-DEMO.bat).
 - **Linux o macOS:** ejecuta `bash abrir-demo.sh`.
 - También puedes abrir [`demo/index.html`](demo/index.html) en un navegador.
