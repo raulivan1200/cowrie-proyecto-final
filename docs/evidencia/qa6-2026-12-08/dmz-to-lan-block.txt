@@ -1,0 +1,2 @@
+PASS: DMZ a LAN TCP 443 bloqueado por nftables.
+PASS: DMZ a LAN TCP 22 bloqueado por nftables.

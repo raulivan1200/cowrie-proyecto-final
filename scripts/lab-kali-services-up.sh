@@ -7,7 +7,7 @@ for ns in cowrie-wan cowrie-fw cowrie-dmz cowrie-lan; do
   ip netns list | awk '{print $1}' | grep -Fxq "$ns" || { echo "Falta namespace $ns." >&2; exit 4; }
 done
 
-LAB=/home/kali/cowrie-lab-demo
+LAB="${COWRIE_LAB_DIR:-/home/kali/cowrie-lab-demo}"
 COWRIE=/home/kali/cowrie
 mkdir -p "$LAB/evidence/suricata" "$LAB/logs" "$LAB/private" "$LAB/saved" "$LAB/logs/rsyslog-lan-work" "$LAB/logs/rsyslog-dmz-work"
 chmod 700 "$LAB/private" "$LAB/saved"
@@ -22,10 +22,11 @@ printf 'demo:x:%s\n' "$FAKEPASS" > "$COWRIE/etc/userdb.txt"
 printf 'not-a-real-password\n%s\n' "$FAKEPASS" > "$LAB/private/hydra-wordlist.txt"
 chown -R kali:kali "$LAB" "$COWRIE/etc/userdb.txt"
 
-python3 - <<'PY'
+python3 - "$COWRIE/etc/cowrie.cfg" "$LAB/logs/cowrie.json" <<'PY'
 from pathlib import Path
 import re
-p = Path('/home/kali/cowrie/etc/cowrie.cfg')
+import sys
+p = Path(sys.argv[1])
 s = p.read_text()
 def set_option(section, key, value):
     global s
@@ -42,7 +43,7 @@ def set_option(section, key, value):
 set_option('honeypot', 'hostname', 'srv-contabilidad')
 set_option('ssh', 'listen_endpoints', 'tcp:2222:interface=0.0.0.0')
 set_option('output_jsonlog', 'enabled', 'true')
-set_option('output_jsonlog', 'logfile', '/home/kali/cowrie-lab-demo/logs/cowrie.json')
+set_option('output_jsonlog', 'logfile', sys.argv[2])
 p.write_text(s)
 PY
 chown kali:kali "$COWRIE/etc/cowrie.cfg"
@@ -54,19 +55,19 @@ ip netns exec cowrie-dmz runuser -u kali -- /bin/bash -lc 'cd /home/kali/cowrie 
 sleep 3
 ip netns exec cowrie-dmz ss -lntp | grep -E '10\.10\.20\.10:2222|0\.0\.0\.0:2222' > "$LAB/evidence/cowrie-listen.txt"
 
-cat > "$LAB/evidence/rsyslog-receiver.conf" <<'CONF'
-global(workDirectory="/home/kali/cowrie-lab-demo/logs/rsyslog-lan-work")
+cat > "$LAB/evidence/rsyslog-receiver.conf" <<CONF
+global(workDirectory="$LAB/logs/rsyslog-lan-work")
 module(load="imtcp")
 input(type="imtcp" port="514" address="10.10.30.20")
-if $syslogfacility-text == 'local6' then {
-  action(type="omfile" file="/home/kali/cowrie-lab-demo/logs/central-cowrie.log")
+if \$syslogfacility-text == 'local6' then {
+  action(type="omfile" file="$LAB/logs/central-cowrie.log")
   stop
 }
 CONF
-cat > "$LAB/evidence/rsyslog-sender.conf" <<'CONF'
-global(workDirectory="/home/kali/cowrie-lab-demo/logs/rsyslog-dmz-work")
+cat > "$LAB/evidence/rsyslog-sender.conf" <<CONF
+global(workDirectory="$LAB/logs/rsyslog-dmz-work")
 module(load="imfile")
-input(type="imfile" File="/home/kali/cowrie-lab-demo/logs/cowrie.json" Tag="cowrie:" Facility="local6" Severity="info" PersistStateInterval="1" freshStartTail="on")
+input(type="imfile" File="$LAB/logs/cowrie.json" Tag="cowrie:" Facility="local6" Severity="info" PersistStateInterval="1" freshStartTail="on")
 local6.* action(type="omfwd" target="10.10.30.20" port="514" protocol="tcp" TCP_Framing="octet-counted" action.resumeRetryCount="-1" queue.type="LinkedList" queue.filename="cowrie-forward")
 CONF
 rsyslogd -N1 -f "$LAB/evidence/rsyslog-receiver.conf" > "$LAB/evidence/rsyslog-receiver-check.txt" 2>&1

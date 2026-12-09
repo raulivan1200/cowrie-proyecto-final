@@ -1,0 +1,46 @@
+{
+  "voiceName": "Microsoft Raul",
+  "voiceRate": 3,
+  "voiceVolume": 96,
+  "pauseBetweenLinesSeconds": 0.35,
+  "scenes": [
+    {
+      "speech": [
+        {"text": "Esta es la terminal de Kali que se usó en QA6.", "caption": "Terminal de Kali usada en QA6."},
+        {"text": "El primer comando lista los cuatro espacios de red: WAN, firewall, DMZ y LAN.", "caption": "El primer comando lista WAN, firewall,\nDMZ y LAN."},
+        {"text": "Todos viven dentro de la misma máquina y comparten el kernel.", "caption": "Todos viven dentro de una VM\ny comparten el kernel."}
+      ]
+    },
+    {
+      "speech": [
+        {"text": "Este archivo muestra las interfaces de las cuatro zonas.", "caption": "Interfaces de las cuatro zonas."},
+        {"text": "La tarjeta externa de la VM quedó deshabilitada.", "caption": "La tarjeta externa de la VM\nquedó deshabilitada."},
+        {"text": "El registro marca el cierre de QA6 a las nueve con un minuto y cincuenta y cinco segundos UTC, el 8 de diciembre.", "caption": "QA6 terminó el 8 de diciembre\na las 09:01:55 UTC."}
+      ]
+    },
+    {
+      "speech": [
+        {"text": "Este archivo guarda las reglas de nftables después de las pruebas.", "caption": "Reglas de nftables\nguardadas al terminar las pruebas."},
+        {"text": "WAN llegó a Cowrie por TCP 2222 después de que el firewall redirigió TCP 22.", "caption": "WAN llegó a Cowrie por TCP 2222.\nEl firewall redirigió TCP 22."},
+        {"text": "WAN no alcanzó TCP 22, 443 ni el puerto de administración 2200.", "caption": "WAN no alcanzó TCP 22, 443\nni el puerto 2200."},
+        {"text": "La DMZ tampoco llegó a TCP 22 ni 443 de LAN. Los eventos sí pasaron al colector por TCP 514.", "caption": "DMZ no llegó a TCP 22 ni 443 de LAN.\nLos eventos sí pasaron por TCP 514."}
+      ]
+    },
+    {
+      "speech": [
+        {"text": "SSH de administración respondió por TCP 2200 desde LAN.", "caption": "SSH de administración respondió\npor TCP 2200 desde LAN."},
+        {"text": "El cliente entró con su llave y verificó la clave del servidor. WAN no llegó al puerto 2200. Aquí no entra cualquiera.", "caption": "LAN entró con llave y verificó el servidor.\nWAN no llegó al puerto 2200."},
+        {"text": "En DMZ escuchaban Cowrie por 2222 y SSH de administración por 2200. En LAN, HTTPS usaba 443 y SSH, el 22.", "caption": "DMZ: Cowrie 2222 y SSH admin 2200.\nLAN: HTTPS 443 y SSH 22."}
+      ]
+    },
+    {
+      "speech": [
+        {"text": "Los dos archivos guardan 25 eventos filtrados cada uno. Al compararlos, coinciden byte por byte.", "caption": "Cowrie y rsyslog: 25 eventos filtrados\nen cada archivo. Coinciden byte por byte."},
+        {"text": "Suricata marcó 61 coincidencias con reglas locales. No son 61 ataques distintos.", "caption": "Suricata: 61 coincidencias con reglas locales.\nNo son 61 ataques distintos."},
+        {"text": "También se probaron OpenVPN, HTTPS y SFTP.", "caption": "También se probaron OpenVPN, HTTPS y SFTP."},
+        {"text": "Esta grabación consulta los archivos guardados y no repite las pruebas.", "caption": "Esta grabación lee los archivos guardados.\nNo repite las pruebas."},
+        {"text": "La propuesta contempla cinco máquinas. QA6 se corrió en una sola VM con cuatro espacios de red.", "caption": "QA6: una VM y cuatro espacios de red.\nLa propuesta contempla cinco máquinas."}
+      ]
+    }
+  ]
+}

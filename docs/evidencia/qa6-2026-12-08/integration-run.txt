@@ -1,0 +1,3 @@
+UTC 2026-12-08T09:01:55Z
+Nmap, Hydra, SSH interactivo, ACL, rsyslog, OpenVPN, SSH de administración TCP 2200, túnel SSH, HTTPS y SFTP ejecutados desde cowrie-wan.
+Sin interfaces externas ni ruta por defecto en la VM Kali.

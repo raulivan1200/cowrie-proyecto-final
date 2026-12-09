@@ -1,4 +1,7 @@
 # VMs, discos virtuales y exportaciones
+.presentacion-build/
+.presentation-build/
+docs/.presentation-output/
 *.vdi
 *.vmdk
 *.vhd
@@ -16,6 +19,7 @@ entrega/
 *.wav
 *.flac
 *.mp3
+!video/QA6_terminal_real.mp4
 
 # Capturas, tráfico y registros con datos de la corrida
 evidencias/

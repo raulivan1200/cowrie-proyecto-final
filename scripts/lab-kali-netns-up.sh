@@ -10,7 +10,7 @@ if ip -4 route show default | grep -q .; then
   exit 3
 fi
 
-LAB=/home/kali/cowrie-lab-demo
+LAB="${COWRIE_LAB_DIR:-/home/kali/cowrie-lab-demo}"
 WAN=cowrie-wan
 FW=cowrie-fw
 DMZ=cowrie-dmz
@@ -80,6 +80,7 @@ table inet lab_filter {
     ct state established,related counter accept
     iifname "fw-wan" oifname "fw-dmz" ip daddr 10.10.20.10 tcp dport 2222 counter accept comment "WAN SSH after DNAT to Cowrie"
     iifname "fw-dmz" oifname "fw-lan" ip saddr 10.10.20.10 ip daddr 10.10.30.20 tcp dport 514 counter accept comment "Cowrie rsyslog to central collector"
+    iifname "fw-lan" oifname "fw-dmz" ip saddr 10.10.30.20 ip daddr 10.10.20.10 tcp dport 2200 counter accept comment "LAN admin SSH to honeypot"
     iifname "tun0" oifname "fw-lan" ip daddr 10.10.30.30 tcp dport { 22, 443 } counter accept comment "VPN access to SFTP and HTTPS only"
     iifname "fw-dmz" oifname "fw-lan" counter drop comment "DMZ_to_LAN_block"
   }

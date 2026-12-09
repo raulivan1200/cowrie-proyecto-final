@@ -1,0 +1,24 @@
+UTC 2026-12-08T09:01:27Z
+=== cowrie-wan ===
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if14        UP             192.168.10.50/24 fe80::74cd:9dff:fe5a:a132/64 
+default via 192.168.10.2 dev eth0 
+192.168.10.0/24 dev eth0 proto kernel scope link src 192.168.10.50 
+=== cowrie-fw ===
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+fw-wan@if15      UP             192.168.10.2/24 fe80::c01c:d3ff:fe61:c46c/64 
+fw-dmz@if17      UP             10.10.20.1/24 fe80::4499:42ff:fe7c:ede3/64 
+fw-lan@if19      UP             10.10.30.1/24 fe80::d03b:28ff:fe1a:c5b2/64 
+10.10.20.0/24 dev fw-dmz proto kernel scope link src 10.10.20.1 
+10.10.30.0/24 dev fw-lan proto kernel scope link src 10.10.30.1 
+192.168.10.0/24 dev fw-wan proto kernel scope link src 192.168.10.2 
+=== cowrie-dmz ===
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if16        UP             10.10.20.10/24 fe80::6438:fcff:febd:e6de/64 
+default via 10.10.20.1 dev eth0 
+10.10.20.0/24 dev eth0 proto kernel scope link src 10.10.20.10 
+=== cowrie-lan ===
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if18        UP             10.10.30.20/24 fe80::6079:44ff:fe5d:bf38/64 
+default via 10.10.30.1 dev eth0 
+10.10.30.0/24 dev eth0 proto kernel scope link src 10.10.30.20 

@@ -3,7 +3,7 @@ set -euo pipefail
 
 if [[ ${EUID} -ne 0 ]]; then echo 'Ejecuta como root dentro de Kali.' >&2; exit 2; fi
 if ip -4 route show default | grep -q .; then echo 'Se cancela: la interfaz principal de Kali tiene una ruta externa.' >&2; exit 3; fi
-LAB=/home/kali/cowrie-lab-demo
+LAB="${COWRIE_LAB_DIR:-/home/kali/cowrie-lab-demo}"
 EVIDENCE="$LAB/evidence"
 PRIVATE="$LAB/private"
 FAKEPASS="$PRIVATE/fake-password.txt"
@@ -66,13 +66,18 @@ out.write_bytes(b''.join(chunks))
 PY
 
 # Rechazos que deben ocurrir antes de conectar OpenVPN.
-if ip netns exec cowrie-wan timeout 4 curl --noproxy '*' --connect-timeout 2 --max-time 3 -sS \
-  -o /dev/null https://10.10.30.30/ > "$PRIVATE/direct-wan-https.txt" 2>&1; then
-  echo 'FAIL: WAN llegó a HTTPS sin OpenVPN.' > "$EVIDENCE/wan-to-lan-block.txt"
-  exit 10
-else
-  printf 'PASS: WAN no llegó a HTTPS/SFTP antes de OpenVPN.\n' > "$EVIDENCE/wan-to-lan-block.txt"
-fi
+for port in 22 443 2200; do
+  if [[ "$port" -eq 2200 ]]; then
+    target=10.10.20.10
+  else
+    target=10.10.30.30
+  fi
+  if ip netns exec cowrie-wan nc -z -w 2 "$target" "$port" > "$PRIVATE/direct-wan-$port.txt" 2>&1; then
+    echo "FAIL: WAN llegó a TCP $port sin OpenVPN." > "$EVIDENCE/wan-to-lan-block.txt"
+    exit 10
+  fi
+done
+printf 'PASS: WAN no llegó a TCP 22 (SFTP) ni TCP 443 (HTTPS) en LAN y tampoco a TCP 2200 (SSH admin) en DMZ.\n' > "$EVIDENCE/wan-to-lan-block.txt"
 if ip netns exec cowrie-dmz nc -z -w 2 10.10.30.30 443 > "$PRIVATE/dmz-https.txt" 2>&1; then
   echo 'FAIL: DMZ alcanzó HTTPS en LAN.' > "$EVIDENCE/dmz-to-lan-block.txt"
   exit 11
@@ -108,16 +113,89 @@ fi
 ip netns exec cowrie-wan ip -brief addr show tun0 > "$EVIDENCE/openvpn-client-check.txt"
 ip netns exec cowrie-wan ip route get 10.10.30.30 >> "$EVIDENCE/openvpn-client-check.txt"
 
+if ! ip netns exec cowrie-lan ssh -T -p 2200 -i "$PRIVATE/admin-client-ed25519" \
+  -o BatchMode=yes -o StrictHostKeyChecking=yes \
+  -o "UserKnownHostsFile=$EVIDENCE/ssh-admin-known-hosts" \
+  -o GlobalKnownHostsFile=/dev/null -o PasswordAuthentication=no \
+  -o KbdInteractiveAuthentication=no -o ConnectTimeout=5 -o LogLevel=ERROR \
+  kali@10.10.20.10 'echo COWRIE_ADMIN_SSH_OK; id -un' \
+  > "$EVIDENCE/ssh-admin-result.txt" 2> "$PRIVATE/ssh-admin-client.log"; then
+  {
+    echo 'FAIL: SSH real de administración no autenticó por TCP 2200 desde LAN hacia el honeypot DMZ.'
+    tail -n 5 "$PRIVATE/ssh-admin-client.log" 2>/dev/null || true
+  } > "$EVIDENCE/ssh-admin-result.txt"
+  exit 20
+fi
+if ! grep -qx 'COWRIE_ADMIN_SSH_OK' "$EVIDENCE/ssh-admin-result.txt" || ! grep -qx 'kali' "$EVIDENCE/ssh-admin-result.txt"; then
+  echo 'FAIL: SSH TCP 2200 no devolvió el marcador y usuario esperados.' > "$EVIDENCE/ssh-admin-result.txt"
+  exit 20
+fi
+printf 'PASS: SSH real de administración en TCP 2200 desde la LAN hacia el honeypot en DMZ, con clave y host key verificadas.\n' > "$EVIDENCE/ssh-admin-result.txt"
+
 ip netns exec cowrie-wan curl --noproxy '*' --cacert "$LAB/public/ca.crt" \
   --resolve lab.local:443:10.10.30.30 --fail --silent --show-error \
   https://lab.local/ > "$EVIDENCE/https-response.txt"
 
-printf 'put /tmp/cowrie-payload.txt /home/kali/cowrie-lab-demo/sftp/uploaded.txt\nget /home/kali/cowrie-lab-demo/sftp/uploaded.txt /tmp/cowrie-payload-returned.txt\n' \
+# Túnel SSH autenticado por clave y con host key verificada; solo reenvía HTTPS.
+SSH_TUNNEL_CONTROL="$PRIVATE/ssh-tunnel-control"
+stop_ssh_tunnel() {
+  if [[ -S "$SSH_TUNNEL_CONTROL" ]]; then
+    ip netns exec cowrie-wan ssh -p 22 -S "$SSH_TUNNEL_CONTROL" -O exit \
+      -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$EVIDENCE/sftp-known-hosts" \
+      -o GlobalKnownHostsFile=/dev/null \
+      -i "$PRIVATE/sftp-client-ed25519" kali@10.10.30.30 >/dev/null 2>&1 || true
+  fi
+}
+trap stop_ssh_tunnel EXIT
+set +e
+ip netns exec cowrie-wan ssh -p 22 -f -M -N -S "$SSH_TUNNEL_CONTROL" \
+  -o ControlPersist=2m -o BatchMode=yes -o ExitOnForwardFailure=yes \
+  -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$EVIDENCE/sftp-known-hosts" \
+  -o GlobalKnownHostsFile=/dev/null \
+  -i "$PRIVATE/sftp-client-ed25519" \
+  -L 127.0.0.1:8443:10.10.30.30:443 kali@10.10.30.30 \
+  > "$PRIVATE/ssh-tunnel.log" 2>&1
+ssh_tunnel_status=$?
+set -e
+if [[ "$ssh_tunnel_status" -ne 0 ]]; then
+  {
+    echo "FAIL: SSH tunnel startup returned $ssh_tunnel_status."
+    grep -E 'Host key verification failed|Permission denied|Connection refused|open failed|administratively prohibited|Could not' \
+      "$PRIVATE/ssh-tunnel.log" | tail -n 5 || true
+    echo 'Expected SFTP host key fingerprint:'
+    ssh-keygen -lf "$PRIVATE/sftp-host-ed25519.pub" 2>/dev/null || true
+    echo 'Host keys presented by the internal SFTP service:'
+    ip netns exec cowrie-wan ssh-keyscan -T 3 -p 22 10.10.30.30 2>/dev/null | ssh-keygen -lf - 2>/dev/null || true
+  } > "$EVIDENCE/ssh-tunnel-result.txt"
+  exit 18
+fi
+tunnel_ready=0
+for _ in $(seq 1 10); do
+  if ip netns exec cowrie-wan ss -lnt | grep -q '127.0.0.1:8443'; then tunnel_ready=1; break; fi
+  sleep 1
+done
+if [[ "$tunnel_ready" -ne 1 ]]; then
+  echo 'FAIL: SSH no abrió el reenvío local 127.0.0.1:8443.' > "$EVIDENCE/ssh-tunnel-result.txt"
+  exit 18
+fi
+if ! ip netns exec cowrie-wan curl --noproxy '*' --cacert "$LAB/public/ca.crt" \
+  --connect-to 'lab.local:443:127.0.0.1:8443' --fail --silent --show-error \
+  https://lab.local/ > "$EVIDENCE/ssh-tunnel-response.txt"; then
+  echo 'FAIL: HTTPS no respondió a través del túnel SSH autenticado.' > "$EVIDENCE/ssh-tunnel-result.txt"
+  exit 19
+fi
+printf 'PASS: SSH por OpenVPN, host key verificada, reenvío limitado a HTTPS y CA validada.\n' \
+  > "$EVIDENCE/ssh-tunnel-result.txt"
+stop_ssh_tunnel
+trap - EXIT
+
+printf 'put /tmp/cowrie-payload.txt %s/sftp/uploaded.txt\nget %s/sftp/uploaded.txt /tmp/cowrie-payload-returned.txt\n' "$LAB" "$LAB" \
   > "$EVIDENCE/sftp-batch.txt"
 cp "$LAB/sftp/payload.txt" /tmp/cowrie-payload.txt
 ip netns exec cowrie-wan sftp -b "$EVIDENCE/sftp-batch.txt" \
   -i "$PRIVATE/sftp-client-ed25519" -P 22 -o BatchMode=yes \
-  -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+  -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$EVIDENCE/sftp-known-hosts" \
+  -o GlobalKnownHostsFile=/dev/null \
   -o LogLevel=ERROR kali@10.10.30.30 > "$EVIDENCE/sftp-transfer.txt" 2>&1
 sha256sum /tmp/cowrie-payload.txt /tmp/cowrie-payload-returned.txt > "$EVIDENCE/sftp-sha256.txt"
 if ! cmp -s /tmp/cowrie-payload.txt /tmp/cowrie-payload-returned.txt; then
@@ -182,7 +260,7 @@ if [[ ! -s "$EVIDENCE/suricata-alerts-filtered.jsonl" ]]; then
 fi
 {
   date -u '+UTC %Y-%m-%dT%H:%M:%SZ'
-  echo 'Nmap, Hydra, SSH interactivo, ACL, rsyslog, OpenVPN, HTTPS y SFTP ejecutados desde cowrie-wan.'
+  echo 'Nmap, Hydra, SSH interactivo, ACL, rsyslog, OpenVPN, túnel SSH, HTTPS y SFTP desde cowrie-wan; SSH de administración TCP 2200 desde cowrie-lan.'
   echo 'Sin interfaces externas ni ruta por defecto en la VM Kali.'
 } > "$EVIDENCE/integration-run.txt"
 chown -R kali:kali "$EVIDENCE"

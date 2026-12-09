@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Recorrido del laboratorio Cowrie con salidas originales de QA6, ejecutado en una VM Kali aislada.">
+  <title>Cowrie en red · QA6</title>
+  <style>
+    :root{color-scheme:light;--paper:#f2efe7;--panel:#fffdf7;--ink:#171717;--muted:#454545;--lime:#c8ef00;--line:#171717;--red:#d93325;--shadow:7px 7px 0 var(--ink);--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1)}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;border-top:10px solid var(--lime);background-color:var(--paper);background-image:radial-gradient(#171717 0.65px,transparent 0.65px);background-size:8px 8px;color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+    main{max-width:1200px;margin:auto;padding:30px 24px 72px}
+    a{color:#172600;text-decoration-thickness:2px;text-underline-offset:3px}
+    a:hover{background:var(--lime);color:var(--ink)}
+    a:focus-visible,button:focus-visible,summary:focus-visible,video:focus-visible{outline:4px solid #1c4ed8;outline-offset:3px}
+    .paper{background:var(--panel);border:3px solid var(--ink);box-shadow:var(--shadow)}
+    header{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr);gap:24px;align-items:stretch;padding:28px 30px 30px;background:var(--panel);border:3px solid var(--ink);box-shadow:var(--shadow);overflow:hidden;animation:hero-arrive 480ms var(--ease-out) both}
+    header::after{content:"";position:absolute;z-index:0;width:190px;height:190px;right:-38px;top:-42px;background-image:radial-gradient(var(--ink) 1.2px,transparent 1.3px);background-size:9px 9px;opacity:.16;clip-path:polygon(20% 0,100% 8%,91% 30%,100% 51%,86% 73%,98% 100%,0 93%,12% 70%,0 52%,14% 30%,3% 11%)}
+    header>*{position:relative;z-index:1}
+    header>div{min-width:0}
+    h1{max-width:100%;margin:8px 0 12px;font:900 clamp(2.35rem,6vw,4.5rem)/.98 Impact,"Arial Black",Arial,sans-serif;text-transform:uppercase;letter-spacing:-.025em;overflow-wrap:anywhere}
+    h2{margin:0 0 12px;font:900 clamp(1.4rem,3vw,2rem)/1.1 Impact,"Arial Black",Arial,sans-serif;text-transform:uppercase}
+    h3{margin:0 0 8px;font-size:1.08rem}
+    p{margin:10px 0}
+    .eyebrow{display:inline-block;max-width:100%;padding:5px 9px;background:var(--lime);border:2px solid var(--ink);font-size:.78rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;overflow-wrap:anywhere}
+    .muted{color:var(--muted)}
+    .hero-art{position:relative;min-width:0;min-height:340px;margin:0;overflow:hidden;border:3px solid var(--ink);background:var(--ink);box-shadow:6px 6px 0 var(--lime);clip-path:polygon(0 2%,100% 0,98% 11%,100% 23%,98% 37%,100% 51%,98% 66%,100% 81%,98% 96%,0 100%,2% 83%,0 67%,2% 51%,0 34%,2% 18%)}
+    .hero-art svg{display:block;width:100%;height:100%;min-height:340px}
+    .date-tag{position:absolute;right:12px;bottom:12px;max-width:calc(100% - 24px);padding:12px;background:var(--ink);color:var(--lime);font-size:.83rem;font-weight:900;line-height:1.4;text-transform:uppercase;transform:rotate(2deg);border:2px solid var(--panel)}
+    .buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+    .button,button{display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);font:800 .96rem/1.2 "Segoe UI",Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+    .button:hover,button:hover{background:var(--lime);color:var(--ink)}
+    .button.primary,button.primary{background:var(--lime)}
+    .button.dark{background:var(--ink);color:var(--panel)}
+    section{position:relative;margin-top:30px;padding:24px;background:var(--panel);border:3px solid var(--ink);box-shadow:var(--shadow)}
+    section::after{content:"";position:absolute;pointer-events:none;right:12px;top:12px;width:46px;height:9px;background:var(--lime);transform:rotate(3deg);border:1px solid var(--ink)}
+    .topology-wrap{overflow-x:auto;margin-top:14px;background:#171717;border:3px solid var(--ink)}
+    .video-shell{margin:16px 0 10px;overflow:hidden;border:3px solid var(--ink);background:#000;box-shadow:5px 5px 0 var(--lime)}
+    .video-shell video{display:block;width:100%;height:auto;max-height:78vh;background:#000}
+    .video-note{margin-top:14px;padding:12px 14px;border-left:6px solid var(--lime);background:#f6f2e8}
+    .topology{width:100%;min-width:680px;height:auto;display:block}
+    .topology text{font-family:"Segoe UI",Arial,sans-serif;fill:#fff;font-size:18px;font-weight:700}
+    .topology .small{font-size:14px;fill:#e7e7e2;font-weight:500}
+    .topology .node{fill:#222;stroke:#e7e7e2;stroke-width:2}
+    .topology .route{fill:none;stroke:var(--lime);stroke-width:3;opacity:.18;transition:opacity 220ms var(--ease-in-out)}
+    .topology .route.route-dashed{stroke:#fff;stroke-dasharray:8 7}
+    .topology .route-label{fill:#e9ff8a;opacity:.24;transition:opacity .2s}
+    .topology .route-dot{fill:#171717;stroke:var(--lime);stroke-width:3;opacity:.28;transition:opacity .2s}
+    .topology[data-scene="1"] .route-1,.topology[data-scene="2"] .route-2,.topology[data-scene="3"] .route-3{opacity:1;stroke-width:5}
+    .topology[data-scene="1"] .label-1,.topology[data-scene="2"] .label-2,.topology[data-scene="3"] .label-3{opacity:1}
+    .topology[data-scene="1"] .dot-1,.topology[data-scene="2"] .dot-2,.topology[data-scene="3"] .dot-3{opacity:1;animation:route-beacon 480ms var(--ease-out) 1}
+    .topology .route-dot{transform-box:fill-box;transform-origin:center}
+    .tour-intro{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin:8px 0 12px}
+    .tour-controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+    .tour-controls button{flex:1 1 auto}
+    .scene-counter{font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+    .scene-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+    .scene-note{min-height:118px;padding:14px;border:2px solid var(--ink);background:#f6f2e8}
+    .scene-note strong{display:block;margin-bottom:5px;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase}
+    .scene-note p{margin:0}
+    .scene-note.evidence{background:var(--lime)}
+    .keyboard-hint{font-size:.91rem}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .metric{min-height:130px;padding:16px;background:var(--ink);color:var(--panel);border:2px solid var(--ink)}
+    .metric strong{display:block;font:900 2.8rem/1.05 Impact,"Arial Black",Arial,sans-serif;color:var(--lime)}
+    .table-wrap{width:100%;min-width:0;overflow-x:auto;margin-top:14px}
+    .table-wrap table{width:100%;min-width:680px;border-collapse:collapse}
+    th,td{padding:11px;text-align:left;vertical-align:top;border:1px solid var(--ink)}
+    th{background:var(--ink);color:var(--lime)}
+    tbody tr:nth-child(even){background:#f6f2e8}
+    .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0;list-style:none;counter-reset:step}
+    .steps li{counter-increment:step;min-height:145px;padding:16px;border:2px solid var(--ink);background:#f6f2e8}
+    .steps li::before{content:"0" counter(step);display:block;margin-bottom:10px;color:#536500;font:900 1.8rem/1 Impact,"Arial Black",Arial,sans-serif}
+    .video-box{padding:10px;background:var(--ink);border:3px solid var(--ink)}
+    video{display:block;width:100%;max-height:72vh;background:#000}
+    .video-meta{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:12px}
+    details{margin-top:14px;padding:12px;border:2px solid var(--ink);background:#f6f2e8}
+    summary{font-weight:900;cursor:pointer}
+    .transcript{max-width:76ch}
+    .proposal{border-left:10px solid var(--lime)}
+    .footnote{padding:14px 16px;border-left:6px solid var(--red);background:#fff1eb}
+    .links-list{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 0;padding-left:20px}
+    @keyframes hero-arrive{from{opacity:0;transform:translateY(1%)}to{opacity:1;transform:translateY(0)}}
+    @keyframes hero-fade{from{opacity:0}to{opacity:1}}
+    @keyframes route-beacon{from{opacity:.4;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
+    @keyframes route-beacon-fade{from{opacity:.45}to{opacity:1}}
+    @media(max-width:760px){
+      main{padding:18px 14px 52px}
+      header{grid-template-columns:1fr;padding:22px 18px}
+      .hero-art{height:clamp(230px,64vw,360px);min-height:0;transform:none}
+      .hero-art svg{height:100%;min-height:0}
+      .date-tag{max-width:calc(100% - 24px);transform:none}
+      section{padding:18px 15px}
+      .scene-grid,.grid,.steps{grid-template-columns:1fr}
+      .scene-note,.steps li{min-height:auto}
+      .tour-controls button{flex:1 1 calc(50% - 9px)}
+      .topology{min-width:680px}
+      th,td{padding:9px;font-size:.92rem}
+    }
+    @media(prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto}
+      header{animation:hero-fade 160ms ease-out both}
+      .topology .route{transition-duration:120ms}
+      .topology[data-scene="1"] .dot-1,.topology[data-scene="2"] .dot-2,.topology[data-scene="3"] .dot-3{animation:route-beacon-fade 150ms ease-out 1}
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="eyebrow">Seguridad e integridad de sistemas · QA6</div>
+      <h1>Cowrie en una red de laboratorio</h1>
+      <p class="muted">La conexión entró por WAN, pasó por nftables y llegó al señuelo SSH.</p>
+      <div class="buttons">
+        <a class="button primary" href="#route-tour">Ver recorrido</a>
+        <a class="button" href="../README.md">Abrir documentación</a>
+        <a class="button" href="../docs/INFORME_TECNICO_FINAL.md">Leer informe</a>
+        <a class="button" href="../docs/EVIDENCIA_CORRIDA_2026-12-08.md">Ver evidencia QA6</a>
+        <a class="button" href="../docs/Presentacion-Cowrie.pptx" download>Descargar presentación</a>
+        <a class="button" href="downloads/Presentacion_Cowrie_actualizada.zip">Presentación y guion en ZIP</a>
+        <a class="button dark" href="https://github.com/raulivan1200/cowrie-proyecto-final">Abrir proyecto en GitHub</a>
+      </div>
+    </div>
+    <figure class="hero-art">
+      <svg viewBox="0 0 800 520" role="img" aria-labelledby="hero-title hero-desc">
+        <title id="hero-title">Red ejecutada en QA6</title>
+        <desc id="hero-desc">Diagrama de WAN, firewall, DMZ y LAN dentro de una VM Kali. No representa máquinas independientes.</desc>
+        <defs>
+          <pattern id="hero-dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#f7f7f2" opacity=".42"/></pattern>
+          <marker id="hero-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8ef00" stroke="#171717" stroke-width="1"/></marker>
+        </defs>
+        <rect width="800" height="520" fill="#171717"/>
+        <path d="M0 0h800v92L0 162z" fill="#c8ef00"/>
+        <rect width="800" height="520" fill="url(#hero-dots)"/>
+        <text x="42" y="65" fill="#171717" font-family="Impact,Arial Black,sans-serif" font-size="52" font-weight="900">QA6 / RED EN UNA VM</text>
+        <path d="M122 280H314M486 280H677" stroke="#c8ef00" stroke-width="13" stroke-linecap="square" marker-end="url(#hero-arrow)"/>
+        <path d="M393 338V416H690" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="12 11"/>
+        <g stroke="#171717" stroke-width="7">
+          <rect x="48" y="208" width="155" height="142" fill="#fff"/>
+          <rect x="287" y="188" width="220" height="182" fill="#c8ef00"/>
+          <rect x="596" y="208" width="155" height="142" fill="#fff"/>
+        </g>
+        <g font-family="Consolas,monospace" font-weight="900" text-anchor="middle">
+          <text x="126" y="278" fill="#171717" font-size="29">WAN</text>
+          <text x="126" y="320" fill="#171717" font-size="16">cliente</text>
+          <text x="397" y="258" fill="#171717" font-size="28">FIREWALL</text>
+          <text x="397" y="302" fill="#171717" font-size="19">nftables</text>
+          <text x="397" y="343" fill="#171717" font-size="16">DMZ / Cowrie</text>
+          <text x="673" y="278" fill="#171717" font-size="29">LAN</text>
+          <text x="673" y="320" fill="#171717" font-size="16">servicios</text>
+        </g>
+        <rect x="470" y="405" width="290" height="54" fill="#171717" stroke="#fff" stroke-width="3"/>
+        <text x="615" y="441" fill="#fff" font-family="Consolas,monospace" font-size="20" text-anchor="middle">KERNEL Y ARCHIVOS COMPARTIDOS</text>
+        <path d="M0 480l250-56 88 96H0zm800-90l-183 39 114 91h69z" fill="#c8ef00"/>
+      </svg>
+      <figcaption class="date-tag">QA6<br>8 de diciembre de 2026</figcaption>
+    </figure>
+  </header>
+
+  <section id="route-tour" aria-labelledby="tour-title" tabindex="0">
+    <div class="tour-intro">
+      <div>
+        <div class="eyebrow">QA6 · De WAN a la LAN</div>
+        <h2 id="tour-title">Ruta de la conexión</h2>
+        <p class="muted">Sigue el tráfico desde WAN hasta Cowrie y los servicios de LAN.</p>
+      </div>
+      <p class="scene-counter" id="scene-counter" aria-live="polite">Escena 1 de 3</p>
+    </div>
+
+    <div class="topology-wrap">
+      <svg id="topology" class="topology" data-scene="1" viewBox="0 0 1120 350" role="img" aria-labelledby="diagramTitle diagramDesc">
+        <title id="diagramTitle">Topología ejecutada del laboratorio Cowrie</title>
+        <desc id="diagramDesc">Una VM Kali aislada contiene los espacios WAN, firewall, DMZ y LAN. Las flechas resaltan una ruta por escena.</desc>
+        <defs>
+          <marker id="arrow-lime" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#c8ef00"/></marker>
+          <marker id="arrow-white" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#fff"/></marker>
+        </defs>
+        <rect x="12" y="18" width="1096" height="316" rx="6" fill="#141414" stroke="#fff" stroke-width="2"/>
+        <text x="36" y="52" class="small">UNA VM KALI AISLADA · KERNEL Y ARCHIVOS COMPARTIDOS</text>
+        <rect class="node" x="36" y="116" width="206" height="132" rx="5"/>
+        <text x="58" y="154">WAN · cliente</text><text x="58" y="184" class="small">192.168.10.50</text><text x="58" y="214" class="small">Nmap · Hydra · VPN</text>
+        <rect class="node" x="310" y="96" width="240" height="172" rx="5"/>
+        <text x="338" y="138">Firewall</text><text x="338" y="168" class="small">nftables · Suricata</text><text x="338" y="196" class="small">OpenVPN</text><text x="338" y="226" class="small">NAT y ACL</text>
+        <rect class="node" x="630" y="85" width="200" height="108" rx="5"/>
+        <text x="654" y="124">DMZ · Cowrie</text><text x="654" y="153" class="small">10.10.20.10:2222</text><text x="654" y="178" class="small">SSH admin · TCP 2200</text>
+        <rect class="node" x="630" y="220" width="420" height="92" rx="5"/>
+        <text x="654" y="256">LAN · colector y servicios</text><text x="654" y="285" class="small">rsyslog · HTTPS · SFTP</text>
+        <path class="route route-1" d="M242 178 H310" marker-end="url(#arrow-lime)"/>
+        <path class="route route-1" d="M550 145 H630" marker-end="url(#arrow-lime)"/>
+        <text x="247" y="158" class="route-label label-1">SSH TCP 22</text>
+        <text x="553" y="126" class="route-label label-1">DNAT 2222</text>
+        <circle class="route-dot dot-1" cx="421" cy="95" r="8"/>
+        <path class="route route-2 route-dashed" d="M830 170 V218" marker-end="url(#arrow-white)"/>
+        <text x="842" y="201" class="route-label label-2">logs TCP 514</text>
+        <circle class="route-dot dot-2" cx="845" cy="219" r="8"/>
+        <path class="route route-3 route-dashed" d="M245 225 C420 322 565 326 700 310" marker-end="url(#arrow-white)"/>
+        <text x="350" y="305" class="route-label label-3">OpenVPN · tun0</text>
+        <circle class="route-dot dot-3" cx="490" cy="318" r="8"/>
+      </svg>
+    </div>
+
+    <div class="tour-controls" role="group" aria-label="Controles del recorrido QA6">
+      <button id="previous-scene" type="button">← Anterior</button>
+      <button id="next-scene" class="primary" type="button">Siguiente →</button>
+      <button id="repeat-tour" type="button">Reiniciar</button>
+      <button id="autoplay-tour" type="button" aria-pressed="false">Reproducir recorrido completo</button>
+    </div>
+
+    <div class="scene-grid" aria-live="polite" aria-atomic="true">
+      <div class="scene-note"><strong>Qué se probó</strong><p id="scene-action">Desde WAN, el tráfico SSH llegó al firewall y siguió hacia Cowrie.</p></div>
+      <div class="scene-note"><strong>Qué ocurrió</strong><p id="scene-result">nftables redirigió TCP 22 a Cowrie por TCP 2222. Cowrie respondió con una terminal emulada.</p></div>
+      <div class="scene-note evidence"><strong>Salidas de QA6</strong><p id="scene-evidence"><a href="../docs/EVIDENCIA_CORRIDA_2026-12-08.md">Resultados</a> y <a href="../docs/evidencia/qa6-2026-12-08/README.md">archivos que guardó Kali</a>.</p></div>
+    </div>
+    <p class="keyboard-hint muted" id="keyboard-help">Con el recorrido enfocado, usa ← y → para cambiar de escena. Inicio y Fin te llevan a la primera y a la última. También puedes usar los botones.</p>
+  </section>
+
+  <section>
+    <h2>Así se corrió QA6</h2>
+    <p class="muted">QA6 corrió en una sola VM Kali, con cuatro espacios de red: WAN, firewall, DMZ y LAN. Los cuatro comparten el kernel.</p>
+    <div class="grid">
+      <div class="metric"><strong>1</strong>VM Kali aislada</div>
+      <div class="metric"><strong>4</strong>espacios de red</div>
+      <div class="metric"><strong>25</strong>eventos filtrados en cada archivo</div>
+    </div>
+    <div class="table-wrap" role="region" tabindex="0" aria-label="Resultados QA6; desplázate horizontalmente para ver toda la tabla">
+      <table>
+        <thead><tr><th>Control</th><th>Qué registró QA6</th></tr></thead>
+        <tbody>
+          <tr><td>Cowrie</td><td>Se probaron dos credenciales de ejemplo. Cowrie respondió con su terminal emulada.</td></tr>
+          <tr><td>Cowrie y rsyslog</td><td>Los dos archivos conservaron 25 eventos filtrados y coincidieron byte por byte. La huella SHA-256 figura en la evidencia.</td></tr>
+          <tr><td>Suricata</td><td>Durante QA6 registró 61 coincidencias con reglas locales.</td></tr>
+          <tr><td>Firewall y segmentación</td><td>WAN no llegó al puerto TCP 2200. Desde DMZ, nftables bloqueó TCP 22 y 443 hacia LAN, pero dejó pasar TCP 514 al colector.</td></tr>
+          <tr><td>SSH de administración</td><td>OpenSSH escuchó en la DMZ por TCP 2200. El cliente de LAN entró con clave y comprobó la clave del servidor.</td></tr>
+          <tr><td>OpenVPN, HTTPS y SFTP</td><td>OpenVPN abrió una ruta por tun0. La CA local validó HTTPS y SFTP recuperó un archivo de prueba con el mismo SHA-256.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">Cowrie y rsyslog guardaron 25 eventos filtrados cada uno. Suricata registró 61 coincidencias con reglas locales; no significa que hubiera 61 ataques distintos.</p>
+  </section>
+
+  <section aria-labelledby="steps-title">
+    <h2 id="steps-title">La corrida, en tres pasos</h2>
+    <ol class="steps">
+      <li>Desde WAN, TCP 22 llegó al firewall y nftables lo mandó a Cowrie por TCP 2222. El señuelo respondió con una terminal emulada.</li>
+      <li>El cliente de LAN entró por SSH en TCP 2200. Desde DMZ, TCP 22 y 443 de LAN quedaron bloqueados; el envío de eventos al colector por TCP 514 sí pasó.</li>
+      <li>OpenVPN abrió una ruta por tun0. La CA local validó HTTPS y SFTP recuperó el archivo de prueba con el mismo SHA-256. Los archivos de Cowrie y rsyslog coincidieron en 25 eventos filtrados.</li>
+    </ol>
+    <p>Consulta los <a href="../docs/EVIDENCIA_CORRIDA_2026-12-08.md">resultados de QA6</a> y las <a href="../docs/evidencia/qa6-2026-12-08/README.md">salidas filtradas que guardó la VM</a>.</p>
+  </section>
+
+  <section aria-labelledby="terminal-demo-title">
+    <h2 id="terminal-demo-title">La corrida en la consola</h2>
+    <p class="muted">Mira los comandos y las salidas que aparecen en la consola virtual de Kali durante QA6.</p>
+    <figure class="video-shell">
+      <video controls playsinline preload="metadata" poster="../video/QA6_terminal_poster.jpg" aria-describedby="terminal-video-note">
+        <source src="../video/QA6_terminal_real.mp4" type="video/mp4">
+        <track kind="captions" src="../video/QA6_terminal_real.vtt" srclang="es" label="Español" default>
+        Tu navegador no puede reproducir este video. <a href="../video/QA6_terminal_real.mp4">Abrir el MP4</a>.
+      </video>
+    </figure>
+    <p class="video-note" id="terminal-video-note">La pantalla se capturó directamente desde VMware. El guion lee los archivos de QA6 y no vuelve a ejecutar las pruebas. La voz es Microsoft Raul, disponible en Windows.</p>
+    <div class="buttons">
+      <a class="button primary" href="../video/QA6_terminal_real.mp4" download>Descargar video</a>
+      <a class="button" href="../video/QA6_terminal_real.vtt" download>Subtítulos</a>
+    </div>
+  </section>
+
+  <section id="proposal" class="proposal">
+    <h2>Diseño propuesto</h2>
+    <p class="muted">El diseño propone cinco máquinas para separar redes y servicios. En QA6, las pruebas corrieron en una VM Kali con nftables.</p>
+    <div class="table-wrap" role="region" tabindex="0" aria-label="Propuesta de cinco máquinas; desplázate horizontalmente para ver toda la tabla">
+      <table>
+        <thead><tr><th>Máquina propuesta</th><th>Red</th><th>Función prevista</th></tr></thead>
+        <tbody>
+          <tr><td>Kali Linux</td><td>WAN</td><td>Cliente de las pruebas en el laboratorio.</td></tr>
+          <tr><td>pfSense u OPNsense</td><td>WAN, DMZ y LAN</td><td>Firewall, NAT, reglas, Suricata y OpenVPN.</td></tr>
+          <tr><td>Ubuntu con Cowrie</td><td>DMZ</td><td>Señuelo SSH en TCP 2222 y administración en TCP 2200.</td></tr>
+          <tr><td>Ubuntu Servicios</td><td>LAN</td><td>HTTPS, SFTP y autoridad certificadora local.</td></tr>
+          <tr><td>Ubuntu Logs</td><td>LAN</td><td>Recibe los registros por rsyslog.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">La propuesta contempla cinco máquinas y pfSense u OPNsense. QA6 se corrió en una sola VM con nftables.</p>
+  </section>
+
+  <section aria-labelledby="downloads-title">
+    <h2 id="downloads-title">Material del proyecto</h2>
+    <ul class="links-list">
+      <li><a href="../docs/INFORME_TECNICO_FINAL.md">Informe técnico</a></li>
+      <li><a href="../docs/EVIDENCIA_CORRIDA_2026-12-08.md">Resultados QA6</a></li>
+      <li><a href="../docs/Presentacion-Cowrie.pptx">Presentación editable (PPTX)</a></li>
+      <li><a href="../docs/GUION_PRESENTACION_COWRIE.md">Guion de la presentación</a></li>
+      <li><a href="downloads/Presentacion_Cowrie_actualizada.zip">Presentación y guion en ZIP</a></li>
+      <li><a href="downloads/Paquete_Cowrie_Entrega_2026-12-08-v7.zip">Paquete técnico de entrega</a></li>
+      <li><a href="../docs/evidencia/qa6-2026-12-08/README.md">Salidas filtradas de QA6</a></li>
+    </ul>
+  </section>
+</main>
+<script>
+(function(){
+  "use strict";
+  var scenes=[
+    {
+      action:"Desde WAN se envió tráfico SSH al firewall y luego a Cowrie.",
+      result:"nftables redirigió TCP 22 a Cowrie por TCP 2222. Cowrie respondió con una terminal emulada.",
+      evidence:'<a href="../docs/EVIDENCIA_CORRIDA_2026-12-08.md">Resultados de QA6</a> y <a href="../docs/evidencia/qa6-2026-12-08/README.md">salidas guardadas por Kali</a>.'
+    },
+    {
+      action:"Desde LAN se probó la administración. Desde DMZ se revisó el acceso al colector y a los servicios LAN.",
+      result:"SSH por TCP 2200 respondió desde LAN. WAN no llegó a ese puerto. DMZ no alcanzó TCP 22 ni 443 de LAN, pero sí al colector por TCP 514.",
+      evidence:'<a href="../docs/EVIDENCIA_CORRIDA_2026-12-08.md#resultados-verificados">Resultados de QA6</a> y <a href="../docs/evidencia/qa6-2026-12-08/README.md">salidas guardadas por Kali</a>.'
+    },
+    {
+      action:"Se compararon los eventos y se comprobó el acceso por VPN a HTTPS y SFTP.",
+      result:"Cowrie y rsyslog coincidieron en 25 eventos filtrados. Suricata registró 61 alertas de reglas locales. SFTP recuperó el archivo con el mismo SHA-256.",
+      evidence:'<a href="../docs/EVIDENCIA_CORRIDA_2026-12-08.md">Resultados de QA6</a> y <a href="../docs/evidencia/qa6-2026-12-08/README.md">salidas guardadas por Kali</a>.'
+    }
+  ];
+  var section=document.getElementById("route-tour");
+  var map=document.getElementById("topology");
+  var counter=document.getElementById("scene-counter");
+  var action=document.getElementById("scene-action");
+  var result=document.getElementById("scene-result");
+  var evidence=document.getElementById("scene-evidence");
+  var previous=document.getElementById("previous-scene");
+  var next=document.getElementById("next-scene");
+  var repeat=document.getElementById("repeat-tour");
+  var autoplay=document.getElementById("autoplay-tour");
+  var timer=null;
+  var current=0;
+  function stopAutoplay(){
+    if(timer!==null){window.clearInterval(timer);timer=null;}
+    autoplay.setAttribute("aria-pressed","false");
+    autoplay.textContent="Reproducir recorrido completo";
+  }
+  function showScene(index){
+    current=(index+scenes.length)%scenes.length;
+    var scene=scenes[current];
+    map.setAttribute("data-scene",String(current+1));
+    counter.textContent="Escena "+(current+1)+" de "+scenes.length;
+    action.textContent=scene.action;
+    result.textContent=scene.result;
+    evidence.innerHTML=scene.evidence;
+    previous.disabled=current===0 && timer===null;
+    next.disabled=current===scenes.length-1 && timer===null;
+    if(current===scenes.length-1 && timer!==null){
+      stopAutoplay();
+    }
+  }
+  previous.addEventListener("click",function(){stopAutoplay();showScene(current-1);});
+  next.addEventListener("click",function(){stopAutoplay();showScene(current+1);});
+  repeat.addEventListener("click",function(){stopAutoplay();showScene(0);section.focus();});
+  autoplay.addEventListener("click",function(){
+    if(timer!==null){stopAutoplay();return;}
+    showScene(0);
+    autoplay.setAttribute("aria-pressed","true");
+    autoplay.textContent="Detener recorrido";
+    timer=window.setInterval(function(){
+      if(current>=scenes.length-1){stopAutoplay();return;}
+      showScene(current+1);
+    },6500);
+  });
+  section.addEventListener("keydown",function(event){
+    if(event.altKey||event.ctrlKey||event.metaKey)return;
+    if(event.key==="ArrowRight"){event.preventDefault();stopAutoplay();showScene(current+1);}
+    else if(event.key==="ArrowLeft"){event.preventDefault();stopAutoplay();showScene(current-1);}
+    else if(event.key==="Home"){event.preventDefault();stopAutoplay();showScene(0);}
+    else if(event.key==="End"){event.preventDefault();stopAutoplay();showScene(scenes.length-1);}
+  });
+  var startX=0,startY=0;
+  map.addEventListener("touchstart",function(event){
+    if(event.changedTouches.length){startX=event.changedTouches[0].clientX;startY=event.changedTouches[0].clientY;}
+  },{passive:true});
+  map.addEventListener("touchend",function(event){
+    if(!event.changedTouches.length)return;
+    var dx=event.changedTouches[0].clientX-startX;
+    var dy=event.changedTouches[0].clientY-startY;
+    if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)){
+      stopAutoplay();showScene(current+(dx<0?1:-1));
+    }
+  },{passive:true});
+  showScene(0);
+})();
+</script>
+</body>
+</html>

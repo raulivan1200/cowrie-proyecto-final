@@ -1,0 +1,1 @@
+PASS: WAN no llegó a TCP 22 (SFTP) ni TCP 443 (HTTPS) en LAN y tampoco a TCP 2200 (SSH admin) en DMZ.
