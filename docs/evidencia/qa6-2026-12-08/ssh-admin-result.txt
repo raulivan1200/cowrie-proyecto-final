@@ -1,0 +1,1 @@
+PASS: SSH real de administración en TCP 2200 desde la LAN hacia el honeypot en DMZ, con clave y host key verificadas.

@@ -5,7 +5,7 @@ Proyecto defensivo para observar intentos SSH con Cowrie y comprobar filtrado, V
 ## Abrir la demo con un clic
 
 - **Desde cualquier navegador:** [abrir la demo web](https://raulivan1200.github.io/cowrie-proyecto-final/demo/). Incluye topología, recorrido QA6, resultados, informe, presentación y video.
-- [Presentación y guion en ZIP](https://raulivan1200.github.io/cowrie-proyecto-final/demo/downloads/Presentacion_Cowrie.zip).
+- [Presentación y guion en ZIP](https://raulivan1200.github.io/cowrie-proyecto-final/demo/downloads/Presentacion_Cowrie_actualizada.zip).
 - [Paquete técnico QA6](https://raulivan1200.github.io/cowrie-proyecto-final/demo/downloads/Paquete_Cowrie_Entrega_2026-12-08-v7.zip).
 - **Windows:** doble clic en [`ABRIR-DEMO.bat`](ABRIR-DEMO.bat).
 - **Linux o macOS:** ejecuta `bash abrir-demo.sh`.
@@ -94,22 +94,31 @@ Esta topología de cinco VMs es una propuesta del equipo. La corrida verificada 
 | SSH admin TCP 2200 | LAN llegó al OpenSSH real en el honeypot DMZ; WAN quedó bloqueada; clave y host key verificadas |
 | Reglas de firewall | Bloqueo DMZ→LAN probado y snapshot nftables guardado |
 
-En QA6, Suricata registró 61 alertas de firmas locales. La corrida tiene evidencia para los siete puntos de la lista final. La arquitectura de cinco VMs sigue pendiente. Consulta la [evidencia integrada](docs/EVIDENCIA_CORRIDA_2026-12-08.md), el [snapshot de nftables](docs/evidencia/nftables-ruleset-after-tests-2026-12-08.txt) y el [informe técnico](docs/INFORME_TECNICO_FINAL.md).
+En QA6, Suricata marcó 61 coincidencias con reglas locales; no son 61 ataques distintos. La corrida dejó evidencia para los siete puntos de la lista final. La arquitectura de cinco VMs sigue pendiente. Consulta la [evidencia integrada](docs/EVIDENCIA_CORRIDA_2026-12-08.md), el [snapshot de nftables](docs/evidencia/nftables-ruleset-after-tests-2026-12-08.txt) y el [informe técnico](docs/INFORME_TECNICO_FINAL.md).
 
-La matriz verifica TCP 22/443 desde WAN, SSH admin TCP 2200 solo desde LAN, fija las host keys, limita el túnel SSH a HTTPS y valida la CA local. El video de respaldo se grabó el 2 de diciembre y no muestra la nueva prueba de SSH admin.
+La matriz verifica TCP 22/443 desde WAN, SSH admin TCP 2200 solo desde LAN, fija las host keys, limita el túnel SSH a HTTPS y valida la CA local. El video nuevo muestra los comandos y las salidas guardadas en QA6; el video de respaldo del 2 de diciembre no incluye la prueba de SSH admin.
 
 ## Material de entrega
 
 - [Informe técnico y revisión de cumplimiento](docs/INFORME_TECNICO_FINAL.md).
 - [Resultados filtrados de la corrida verificada](docs/EVIDENCIA_CORRIDA_2026-12-08.md).
 - [Evidencia detallada de SSH admin TCP 2200 y reglas](docs/EVIDENCIA_CORRIDA_2026-12-08.md#resultados-verificados).
-- [Presentación editable](docs/Defensa-Cowrie.pptx).
-- [Guion de la presentación](docs/GUION_DEFENSA.md).
+- [Presentación editable](docs/Presentacion-Cowrie.pptx).
+- [Guion de la presentación](docs/GUION_PRESENTACION_COWRIE.md).
 - [Portal de demo](demo/index.html).
-- [Video principal QA6](video/Demo_Proyecto_Final.mp4) · dura 2:46 e incluye narración sintética en español y subtítulos WebVTT. La terminal es una recreación basada en las fuentes documentadas.
-- [Arte original de la portada](video/portada-watchdogs2-qa6.jpg) · collage de cómic en blanco, negro y verde ácido.
+- [Video de la consola real de QA6](video/QA6_terminal_real.mp4) · [subtítulos](video/QA6_terminal_real.vtt).
 - [Video de respaldo](video/Demo_Proyecto_Final-respaldo-2026-12-02.mp4) · grabado el 2 de diciembre; no muestra la prueba posterior de SSH admin.
-- [Guion y fuentes del video QA6](video/guion-demo-qa6.md). El archivo editable de escenas está en `video/demo-qa6.json`; se genera con `scripts/generar-video-demo.ps1`.
+- `scripts/capturar-terminal-qa6.ps1` usa `vmrun captureScreen` para guardar cuadros de la consola virtual de Kali. `scripts/demo-terminal-qa6.sh` ejecuta comandos de lectura sobre las salidas guardadas; no repite las pruebas de red.
+- `scripts/generar-video-demo.ps1 -InputFrameDirectory <carpeta>` arma el MP4 desde esos cuadros, suma la voz local de Windows y genera subtítulos y portada. La voz elegida es `Microsoft Raul`.
+- Para volver a grabar, el equipo necesita VMware Workstation, la VM encendida y FFmpeg. La contraseña se solicita en PowerShell y se pasa como texto seguro:
+
+  ```powershell
+  $guestPassword = Read-Host 'Contraseña de Kali' -AsSecureString
+  .\scripts\capturar-terminal-qa6.ps1 -VmPath '<ruta a la VMX>' -GuestPassword $guestPassword
+  .\scripts\generar-video-demo.ps1 -InputFrameDirectory '<carpeta de capturas que imprimió el primer comando>'
+  ```
+
+- [Guion de voz y comandos de la captura](video/guion-demo-qa6.md); [configuración editable de la narración](video/demo-qa6.json).
 - [Guion del video](GUION_DEMO.txt).
 - [Material de referencia Cowrie](referencias/Guia_Honeypot_Cowrie.pdf).
 - [Plan público de ICI de la UAA](https://www.uaa.mx/portal/wp-content/uploads/2024/02/LIBRO-DE-PROFESIONES-2024-1.pdf#page=65): ubica Seguridad e Integridad de Sistemas en noveno semestre; no publica los resultados de aprendizaje de la asignatura.

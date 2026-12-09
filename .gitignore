@@ -19,6 +19,7 @@ entrega/
 *.wav
 *.flac
 *.mp3
+!video/QA6_terminal_real.mp4
 
 # Capturas, tráfico y registros con datos de la corrida
 evidencias/

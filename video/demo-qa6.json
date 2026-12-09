@@ -1,162 +1,45 @@
 {
-  "fps": 15,
-  "width": 1280,
-  "height": 720,
-  "voiceName": "Microsoft Sabina Desktop",
-  "voiceRate": -1,
+  "voiceName": "Microsoft Raul",
+  "voiceRate": 3,
   "voiceVolume": 96,
-  "pauseBeforeOutputSeconds": 2.2,
-  "pauseBeforeNarrationSeconds": 2.6,
-  "pauseBetweenSentencesSeconds": 0.18,
-  "holdAfterNarrationSeconds": 2,
-  "titleSeconds": 4,
-  "endCardSeconds": 4.5,
-  "typingSecondsPerCharacter": 0.065,
+  "pauseBetweenLinesSeconds": 0.35,
   "scenes": [
     {
-      "title": "Una Kali, cuatro redes",
-      "eyebrow": "01 · alcance de QA6",
-      "command": "ip netns list",
-      "source": "docs/EVIDENCIA_CORRIDA_2026-12-08.md · resumen de la corrida",
-      "outputLabel": "RESUMEN DOCUMENTADO · NO ES SALIDA ORIGINAL",
-      "output": [
-        "VM: Kali · NIC externa deshabilitada",
-        "Espacios: WAN · firewall · DMZ · LAN",
-        "Kernel y archivos compartidos"
-      ],
       "speech": [
-        {
-          "text": "QA6 corrió en una VM Kali.",
-          "caption": "QA6 corrió en una VM Kali."
-        },
-        {
-          "text": "Dentro usamos cuatro espacios de red: WAN, firewall, DMZ y LAN.",
-          "caption": "Dentro usamos cuatro espacios de red:\\nWAN, firewall, DMZ y LAN."
-        },
-        {
-          "text": "Comparten el kernel y los archivos del sistema. Todo quedó en una sola máquina.",
-          "caption": "Comparten el kernel y los archivos del sistema.\\nTodo quedó en una sola máquina."
-        }
+        {"text": "Esta es la terminal de Kali que se usó en QA6.", "caption": "Terminal de Kali usada en QA6."},
+        {"text": "El primer comando lista los cuatro espacios de red: WAN, firewall, DMZ y LAN.", "caption": "El primer comando lista WAN, firewall,\nDMZ y LAN."},
+        {"text": "Todos viven dentro de la misma máquina y comparten el kernel.", "caption": "Todos viven dentro de una VM\ny comparten el kernel."}
       ]
     },
     {
-      "title": "Redirección y límites",
-      "eyebrow": "02 · reglas nftables",
-      "command": "cat docs/evidencia/nftables-ruleset-after-tests-2026-12-08.txt",
-      "source": "docs/evidencia/nftables-ruleset-after-tests-2026-12-08.txt",
-      "outputLabel": "LECTURA RESUMIDA DEL RULESET GUARDADO",
-      "output": [
-        "WAN → DMZ  10.10.20.10:2222  ACCEPT · 5 paquetes",
-        "DMZ → LAN  TCP/514           ACCEPT · 2 paquetes",
-        "DMZ → LAN  demás conexiones  DROP · 4 paquetes",
-        "SSH admin TCP/2200: LAN sí · WAN no"
-      ],
       "speech": [
-        {
-          "text": "Las reglas redirigieron el TCP 22 de WAN a Cowrie, en la DMZ por el puerto 2222.",
-          "caption": "Las reglas redirigieron el TCP 22 de WAN\\na Cowrie, en la DMZ por TCP 2222."
-        },
-        {
-          "text": "El señuelo respondió con una terminal emulada.",
-          "caption": "El señuelo respondió con una\\nterminal emulada."
-        },
-        {
-          "text": "El cliente de LAN se autenticó por TCP 2200 con clave. Desde WAN no se alcanzó ese puerto.",
-          "caption": "El cliente de LAN se autenticó por TCP 2200\r\ncon clave; desde WAN no se alcanzó el puerto."
-        },
-        {
-          "text": "Desde DMZ, nftables bloqueó TCP 22 y 443 hacia LAN. A WAN le dijeron: joven, por aquí no.",
-          "caption": "Desde DMZ, nftables bloqueó TCP 22 y 443.\r\nA WAN: «joven, por aquí no»."
-        }
+        {"text": "Este archivo muestra las interfaces de las cuatro zonas.", "caption": "Interfaces de las cuatro zonas."},
+        {"text": "La tarjeta externa de la VM quedó deshabilitada.", "caption": "La tarjeta externa de la VM\nquedó deshabilitada."},
+        {"text": "El registro marca el cierre de QA6 a las nueve con un minuto y cincuenta y cinco segundos UTC, el 8 de diciembre.", "caption": "QA6 terminó el 8 de diciembre\na las 09:01:55 UTC."}
       ]
     },
     {
-      "title": "Eventos y alertas",
-      "eyebrow": "03 · registros filtrados",
-      "command": "cat docs/EVIDENCIA_CORRIDA_2026-12-08.md",
-      "source": "docs/EVIDENCIA_CORRIDA_2026-12-08.md · SHA-256 documentado",
-      "outputLabel": "RESUMEN DOCUMENTADO · ARCHIVOS BRUTOS OMITIDOS",
-      "output": [
-        "Cowrie y rsyslog: 25 eventos filtrados por lado",
-        "Coincidencia: byte por byte",
-        "SHA-256: 5fbf5e8de1a439e662c8bc8896c4ede733909355fb40e00de438a8205aaa4ebc",
-        "En QA6, Suricata registró 61 alertas de firmas locales."
-      ],
       "speech": [
-        {
-          "text": "Cowrie y rsyslog guardaron 25 eventos filtrados por lado.",
-          "caption": "Cowrie y rsyslog guardaron 25 eventos\\nfiltrados por lado."
-        },
-        {
-          "text": "Los archivos coincidieron byte por byte; la huella SHA-256 está en la evidencia.",
-          "caption": "Los archivos coincidieron byte por byte;\\nla huella SHA-256 está en la evidencia."
-        },
-        {
-          "text": "En QA6, Suricata registró 61 alertas de firmas locales.",
-          "caption": "En QA6, Suricata registró 61 alertas\\nde firmas locales."
-        }
+        {"text": "Este archivo guarda las reglas de nftables después de las pruebas.", "caption": "Reglas de nftables\nguardadas al terminar las pruebas."},
+        {"text": "WAN llegó a Cowrie por TCP 2222 después de que el firewall redirigió TCP 22.", "caption": "WAN llegó a Cowrie por TCP 2222.\nEl firewall redirigió TCP 22."},
+        {"text": "WAN no alcanzó TCP 22, 443 ni el puerto de administración 2200.", "caption": "WAN no alcanzó TCP 22, 443\nni el puerto 2200."},
+        {"text": "La DMZ tampoco llegó a TCP 22 ni 443 de LAN. Los eventos sí pasaron al colector por TCP 514.", "caption": "DMZ no llegó a TCP 22 ni 443 de LAN.\nLos eventos sí pasaron por TCP 514."}
       ]
     },
     {
-      "title": "VPN, HTTPS y SFTP",
-      "eyebrow": "04 · servicios probados",
-      "command": "cat docs/EVIDENCIA_CORRIDA_2026-12-08.md",
-      "source": "docs/EVIDENCIA_CORRIDA_2026-12-08.md · verificaciones OpenVPN, HTTPS y SFTP",
-      "outputLabel": "RESUMEN DOCUMENTADO · PRUEBAS DENTRO DE LA RED",
-      "output": [
-        "OpenVPN  → ruta por tun0",
-        "HTTPS    → CA local validada",
-        "SFTP     → archivo ficticio recuperado",
-        "SHA-256  → coincide"
-      ],
       "speech": [
-        {
-          "text": "OpenVPN abrió una ruta por tun0.",
-          "caption": "OpenVPN abrió una ruta por tun0."
-        },
-        {
-          "text": "La CA local validó el certificado HTTPS.",
-          "caption": "La CA local validó el\\ncertificado HTTPS."
-        },
-        {
-          "text": "SFTP recuperó el archivo ficticio con el mismo SHA-256.",
-          "caption": "SFTP recuperó el archivo ficticio\r\ncon el mismo SHA-256."
-        },
-        {
-          "text": "El archivo llegó entero; el hash hizo de recibo.",
-          "caption": "El archivo llegó entero;\\nel hash hizo de recibo."
-        }
+        {"text": "SSH de administración respondió por TCP 2200 desde LAN.", "caption": "SSH de administración respondió\npor TCP 2200 desde LAN."},
+        {"text": "El cliente entró con su llave y verificó la clave del servidor. WAN no llegó al puerto 2200. Aquí no entra cualquiera.", "caption": "LAN entró con llave y verificó el servidor.\nWAN no llegó al puerto 2200."},
+        {"text": "En DMZ escuchaban Cowrie por 2222 y SSH de administración por 2200. En LAN, HTTPS usaba 443 y SSH, el 22.", "caption": "DMZ: Cowrie 2222 y SSH admin 2200.\nLAN: HTTPS 443 y SSH 22."}
       ]
     },
     {
-      "title": "Una VM ejecutada; cinco máquinas propuestas",
-      "eyebrow": "05 · alcance y cierre",
-      "command": "",
-      "source": "docs/EVIDENCIA_CORRIDA_2026-12-08.md · alcance y límites",
-      "outputLabel": "QA6 · ALCANCE EJECUTADO Y PROPUESTA",
-      "output": [
-        "EJECUTADO: 1 VM Kali + 4 espacios de red",
-        "PROPUESTA: 5 máquinas independientes",
-        "Terminal recreada con resultados documentados",
-        "Sin capturas originales ni registros en bruto"
-      ],
       "speech": [
-        {
-          "text": "QA6 se hizo en una VM Kali con cuatro espacios de red.",
-          "caption": "QA6 se hizo en una VM Kali\\ncon cuatro espacios de red."
-        },
-        {
-          "text": "La propuesta de cinco máquinas no se ejecutó.",
-          "caption": "La propuesta de cinco máquinas\\nno se ejecutó."
-        },
-        {
-          "text": "El video recrea la terminal con datos del informe y las reglas guardadas; las líneas son resúmenes, no capturas originales.",
-          "caption": "El video recrea la terminal con datos\r\ndel informe y las reglas guardadas.\r\nLas líneas son resúmenes, no capturas originales."
-        },
-        {
-          "text": "En la página puedes avanzar con los botones o reproducir el recorrido completo.",
-          "caption": "Avanza con los botones o reproduce el\r\nrecorrido completo desde la página."
-        }
+        {"text": "Los dos archivos guardan 25 eventos filtrados cada uno. Al compararlos, coinciden byte por byte.", "caption": "Cowrie y rsyslog: 25 eventos filtrados\nen cada archivo. Coinciden byte por byte."},
+        {"text": "Suricata marcó 61 coincidencias con reglas locales. No son 61 ataques distintos.", "caption": "Suricata: 61 coincidencias con reglas locales.\nNo son 61 ataques distintos."},
+        {"text": "También se probaron OpenVPN, HTTPS y SFTP.", "caption": "También se probaron OpenVPN, HTTPS y SFTP."},
+        {"text": "Esta grabación consulta los archivos guardados y no repite las pruebas.", "caption": "Esta grabación lee los archivos guardados.\nNo repite las pruebas."},
+        {"text": "La propuesta contempla cinco máquinas. QA6 se corrió en una sola VM con cuatro espacios de red.", "caption": "QA6: una VM y cuatro espacios de red.\nLa propuesta contempla cinco máquinas."}
       ]
     }
   ]

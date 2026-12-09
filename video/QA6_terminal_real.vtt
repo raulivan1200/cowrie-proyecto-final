@@ -1,0 +1,88 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.582
+Terminal de Kali usada en QA6.
+
+2
+00:00:02.932 --> 00:00:07.947
+El primer comando lista WAN, firewall,
+DMZ y LAN.
+
+3
+00:00:08.297 --> 00:00:11.342
+Todos viven dentro de una VM
+y comparten el kernel.
+
+4
+00:00:11.692 --> 00:00:14.538
+Interfaces de las cuatro zonas.
+
+5
+00:00:14.888 --> 00:00:17.572
+La tarjeta externa de la VM
+quedó deshabilitada.
+
+6
+00:00:17.922 --> 00:00:23.478
+QA6 terminó el 8 de diciembre
+a las 09:01:55 UTC.
+
+7
+00:00:23.828 --> 00:00:27.013
+Reglas de nftables
+guardadas al terminar las pruebas.
+
+8
+00:00:27.363 --> 00:00:32.783
+WAN llegó a Cowrie por TCP 2222.
+El firewall redirigió TCP 22.
+
+9
+00:00:33.133 --> 00:00:38.913
+WAN no alcanzó TCP 22, 443
+ni el puerto 2200.
+
+10
+00:00:39.263 --> 00:00:46.674
+DMZ no llegó a TCP 22 ni 443 de LAN.
+Los eventos sí pasaron por TCP 514.
+
+11
+00:00:47.024 --> 00:00:50.918
+SSH de administración respondió
+por TCP 2200 desde LAN.
+
+12
+00:00:51.268 --> 00:00:58.576
+LAN entró con llave y verificó el servidor.
+WAN no llegó al puerto 2200.
+
+13
+00:00:58.926 --> 00:01:09.125
+DMZ: Cowrie 2222 y SSH admin 2200.
+LAN: HTTPS 443 y SSH 22.
+
+14
+00:01:09.475 --> 00:01:15.281
+Cowrie y rsyslog: 25 eventos filtrados
+en cada archivo. Coinciden byte por byte.
+
+15
+00:01:15.631 --> 00:01:21.230
+Suricata: 61 coincidencias con reglas locales.
+No son 61 ataques distintos.
+
+16
+00:01:21.580 --> 00:01:25.385
+También se probaron OpenVPN, HTTPS y SFTP.
+
+17
+00:01:25.735 --> 00:01:29.268
+Esta grabación lee los archivos guardados.
+No repite las pruebas.
+
+18
+00:01:29.618 --> 00:01:35.037
+QA6: una VM y cuatro espacios de red.
+La propuesta contempla cinco máquinas.

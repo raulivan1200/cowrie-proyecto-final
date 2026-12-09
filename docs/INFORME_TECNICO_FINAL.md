@@ -30,8 +30,8 @@ La [guía del proyecto](../referencias/Guia_Honeypot_Cowrie.pdf) sí especifica 
 | Cowrie ejecutado sin privilegios | Cumple | El script inicia Cowrie con `runuser -u kali`. | La corrida usa el usuario `kali` dentro de Kali; no una VM Ubuntu separada. |
 | Bloqueo DMZ→LAN y capturas de reglas | Cumple en la simulación | Las pruebas bloquearon TCP 22/443 y el volcado posterior de nftables conserva reglas y contadores en `docs/evidencia/nftables-ruleset-after-tests-2026-12-08.txt`. | El firewall es nftables dentro de una VM; no se instaló pfSense ni se probaron VMs independientes. |
 | Envío centralizado de bitácoras | Cumple | 25 eventos filtrados de Cowrie y rsyslog coinciden byte por byte. | Colector y servicios LAN son alias dentro del mismo namespace. |
-| Alertas de Suricata durante la prueba | Cumple | 61 alertas de reglas locales, asociadas al origen WAN del laboratorio. | No son 61 ataques únicos ni una medición general de eficacia. |
-| Script de prueba y video de respaldo | Cumple | `scripts/lab-kali-run-all.sh` y el video de 7:38 están disponibles. | El video se grabó el 2 de diciembre y no muestra el túnel SSH probado el 8. |
+| Alertas de Suricata durante la prueba | Cumple | 61 coincidencias con reglas locales, asociadas al origen WAN del laboratorio. | Una conexión puede activar varias reglas; el conteo no representa ataques distintos ni mide la eficacia general. |
+| Script de prueba y video de QA6 | Cumple | `scripts/lab-kali-run-all.sh` y `video/QA6_terminal_real.mp4` están disponibles. | La grabación consulta las salidas guardadas; no vuelve a ejecutar las pruebas de red. |
 | Entrega sin llaves privadas | Cumple | El ZIP final revisado no contiene llaves privadas ni registros crudos. | Las llaves se generan solo durante la ejecución local del laboratorio. |
 
 Las siete verificaciones de la lista final tienen evidencia dentro de la simulación local; esto no acredita la arquitectura recomendada de cinco VMs. La guía recomienda Kali en WAN; pfSense/OPNsense con NAT, ACL, Suricata y OpenVPN; Ubuntu con Cowrie en DMZ; Ubuntu con HTTPS/SFTP y CA en LAN; y Ubuntu con rsyslog en LAN. La corrida usa una sola VM Kali con cuatro namespaces. No se probó la topología de cinco VMs ni se confirmó que el profesor la haya aprobado.
@@ -129,7 +129,7 @@ La brecha de mayor impacto sigue siendo la topología: la guía recomienda cinco
 - **1 dic. 2026:** scripts de segmentación, Cowrie, Suricata, rsyslog y pruebas integradas preparados.
 - **2 dic. 2026:** video de respaldo de la VM Kali aislada.
 - **7 dic. 2026:** se prepararon el video de 7:38 y un deck de apoyo a partir de esa evidencia.
-- **8 dic. 2026:** la corrida QA6 pasó las pruebas WAN, SSH admin TCP 2200, VPN, túnel SSH, HTTPS, SFTP, Cowrie, Suricata y rsyslog; guardó el volcado nftables y confirmó la restauración de los archivos de configuración de Cowrie.
+- **8 dic. 2026:** la corrida QA6 pasó las pruebas WAN, SSH admin TCP 2200, VPN, túnel SSH, HTTPS, SFTP, Cowrie, Suricata y rsyslog; guardó el volcado nftables y confirmó la restauración de los archivos de configuración de Cowrie. Después se grabaron directamente desde VMware 88 cuadros de la consola; el guion del video solo lee archivos de esa corrida.
 
 ## Guion de demostración
 
@@ -164,6 +164,8 @@ La corrida demuestra controles defensivos dentro de una simulación aislada de u
 - `scripts/lab-kali-integration-tests.sh`: pruebas de integración, incluidos SSH admin TCP 2200 y su bloqueo desde WAN.
 - `docs/EVIDENCIA_CORRIDA_2026-12-08.md`: resultados agregados y filtrados de la corrida completa.
 - `demo/index.html`: portal local de demo que abre con `ABRIR-DEMO.bat` o `abrir-demo.sh`.
-- `video/Demo_Proyecto_Final.mp4`: video de respaldo de la corrida documentada.
+- `scripts/capturar-terminal-qa6.ps1`: captura con `vmrun captureScreen` la consola virtual de la VM mientras un guion de solo lectura consulta las salidas guardadas.
+- `video/QA6_terminal_real.mp4` y `video/QA6_terminal_real.vtt`: grabación de la consola QA6 con voz en español y subtítulos.
+- `video/Demo_Proyecto_Final-respaldo-2026-12-02.mp4`: video anterior; no contiene la prueba posterior de SSH admin.
 
 Las llaves privadas y los registros crudos se mantienen fuera de Git. Las salidas nuevas se deben revisar y filtrar antes de compartirlas.
