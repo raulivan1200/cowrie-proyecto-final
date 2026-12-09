@@ -1,5 +1,7 @@
 # Guía para presentar el laboratorio Cowrie
 
+Para estudiar cada configuración, protocolo y script, consulta la [guía oral técnica con preguntas avanzadas](GUIA_ORAL_TECNICA_COWRIE.html) o descarga la [versión Word](GUIA_ORAL_TECNICA_COWRIE.docx).
+
 ## Antes de salir
 
 Abre el [portal de la demo](https://raulivan1200.github.io/cowrie-proyecto-final/demo/) y confirma que cargan la presentación y el video de QA6. Guarda también una copia local de la [presentación](Presentacion-Cowrie.pptx) y del [video de la terminal](../video/QA6_terminal_real.mp4). Si falla el internet en el salón, abre esos archivos desde tu equipo.
