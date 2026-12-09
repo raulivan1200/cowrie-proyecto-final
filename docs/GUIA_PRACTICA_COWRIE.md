@@ -6,7 +6,7 @@ Abre el [portal de la demo](https://raulivan1200.github.io/cowrie-proyecto-final
 
 Cuando llegues a la diapositiva de evidencia, abre el video del portal o el MP4 que guardaste en tu equipo. No hace falta iniciar Kali ni ejecutar pruebas durante la exposición: el video muestra la pantalla real de la VM y consulta resultados guardados en la corrida del 8 de diciembre.
 
-Ten a la mano el [informe técnico](https://raulivan1200.github.io/cowrie-proyecto-final/docs/INFORME_TECNICO_FINAL.html) y las [salidas filtradas de QA6](https://raulivan1200.github.io/cowrie-proyecto-final/docs/evidencia/qa6-2026-12-08/README.html) por si te piden un dato puntual.
+Ten a la mano el [informe técnico](https://raulivan1200.github.io/cowrie-proyecto-final/docs/INFORME_TECNICO_FINAL.html) y la [evidencia de QA6](https://raulivan1200.github.io/cowrie-proyecto-final/docs/EVIDENCIA_CORRIDA_2026-12-08.html) por si te piden un dato puntual.
 
 ## Orden para exponer
 
