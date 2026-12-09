@@ -102,6 +102,9 @@ La matriz verifica TCP 22/443 desde WAN, SSH admin TCP 2200 solo desde LAN, fija
 
 - [Guía oral técnica en Word](docs/GUIA_ORAL_TECNICA_COWRIE.docx): configuración, motivos, protocolos, fundamentos y 62 preguntas con respuestas.
 - [Versión web de la guía oral](docs/GUIA_ORAL_TECNICA_COWRIE.md).
+- [Guía técnica de comandos en Word](docs/GUIA_TECNICA_COMANDOS_COWRIE.docx): explicación de nftables, namespaces, pruebas, servicios, certificados y opciones de los scripts.
+- [Guía técnica de comandos en PDF](output/pdf/GUIA_TECNICA_COMANDOS_COWRIE.pdf).
+- [Versión web de la guía técnica](docs/GUIA_TECNICA_COMANDOS_COWRIE.md).
 - [Guía para preparar y presentar el proyecto](docs/GUIA_PRACTICA_COWRIE.md).
 - [Informe técnico y revisión de cumplimiento](docs/INFORME_TECNICO_FINAL.md).
 - [Resultados filtrados de la corrida verificada](docs/EVIDENCIA_CORRIDA_2026-12-08.md).

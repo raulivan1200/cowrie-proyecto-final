@@ -1,6 +1,6 @@
 # Guía para presentar el laboratorio Cowrie
 
-Para estudiar cada configuración, protocolo y script, consulta la [guía oral técnica con preguntas avanzadas](GUIA_ORAL_TECNICA_COWRIE.html) o descarga la [versión Word](GUIA_ORAL_TECNICA_COWRIE.docx).
+Para estudiar cada configuración, protocolo y script, consulta la [guía oral con preguntas avanzadas](GUIA_ORAL_TECNICA_COWRIE.html), la [guía técnica de comandos](GUIA_TECNICA_COMANDOS_COWRIE.html) o descarga su [versión Word](GUIA_TECNICA_COMANDOS_COWRIE.docx) o [PDF](../output/pdf/GUIA_TECNICA_COMANDOS_COWRIE.pdf).
 
 ## Antes de salir
 
