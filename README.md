@@ -100,6 +100,7 @@ La matriz verifica TCP 22/443 desde WAN, SSH admin TCP 2200 solo desde LAN, fija
 
 ## Material de entrega
 
+- [Guía para preparar y presentar el proyecto](docs/GUIA_PRACTICA_COWRIE.md).
 - [Informe técnico y revisión de cumplimiento](docs/INFORME_TECNICO_FINAL.md).
 - [Resultados filtrados de la corrida verificada](docs/EVIDENCIA_CORRIDA_2026-12-08.md).
 - [Evidencia detallada de SSH admin TCP 2200 y reglas](docs/EVIDENCIA_CORRIDA_2026-12-08.md#resultados-verificados).
